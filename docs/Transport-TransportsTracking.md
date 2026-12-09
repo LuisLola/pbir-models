@@ -21,7 +21,7 @@ Desde septiembre de 2026 el modelo cubre también el **tramo de almacén** (pick
 |---|---|---|
 | `LOL_TRANSPORT_TRACKING` | `Sql.Database("192.168.0.232", "hana_etl_admin")` → `dbo.LOL_TRANSPORT_TRACKING` | Hechos (import) |
 | `LOL_PBITIMEWHS` | SQL ETL → `dbo.LOL_PBITIMEWHS` | Hechos de almacén: un registro por picking (fechas de estado 20/40/60, expedición, cliente) |
-| `LOL_PBIPICKINGORIGEN` | **HANA directo**: `Value.NativeQuery(SapHana.Database("192.168.0.231:30015"), …)` sobre `SBO_LOLA_SUCURSAL."PKL1"` agrupado por `AbsEntry` | Dimensión: origen de cada picking (pedido de cliente / reposición / mixto) |
+| `LOL_PBIPICKINGORIGEN` | **HANA directo**: `Value.NativeQuery(SapHana.Database("192.168.0.231:30015"), …)` sobre `SBO_LOLA_SUCURSAL."PKL1"` agrupado por `AbsEntry`, con `ORDR` para el nº de pedido | Dimensión: origen de cada picking (pedido de cliente / reposición / mixto) y sus nº de pedido (`Pedidos`) |
 | `LOL_PBICLIENTES` | SQL ETL → `dbo.LOL_PBICLIENTES` | Dimensión clientes (`GroupName`, `RazonSocial`) |
 | `LOL_PBISTOCKTRANSFERSTATUS` | SQL ETL → `dbo.LOL_PBISTOCKTRANSFERSTATUS` | Hechos de inbound (líneas de transferencia y su estado logístico) |
 | `LOL_PBIMODELITEM` | SQL ETL → `dbo.LOL_PBIMODELITEM` | Dimensión artículo (`Season`, `Categoria`, `Descripcion_modelo`) |
@@ -37,6 +37,8 @@ Desde septiembre de 2026 el modelo cubre también el **tramo de almacén** (pick
 | `_Medidas` | Tabla de solo medidas (`{BLANK()}`) | Medidas |
 
 Todas las tablas con origen externo leen del **SQL del ETL** (`192.168.0.232` / `hana_etl_admin`; las tablas nuevas, con navegación simple sin transformaciones) **salvo `LOL_PBIPICKINGORIGEN`, que es la única que lee directamente de HANA**. Es **provisional**: la vista `LOL_PBITIMEWHS` trae mezclados los pickings de pedido de cliente y los de solicitud de traslado sin la columna que los separa; lo definitivo es añadir `PKL1."BaseObject"` a la vista del ETL y retirar la consulta nativa. Clasificación: `BaseObject = 17` → pedido de cliente, `1250000001` → solicitud de traslado (reposición), más de uno → mixto (en la práctica ningún picking mezcla los dos).
+
+`Pedidos` son los `ORDR."DocNum"` de las líneas con `BaseObject = 17`, distintos, ordenados y separados por coma («264000001, 264000002»); vacío en las reposiciones. Hace falta porque `LOL_PBITIMEWHS[DocumentoOrigen_Picking]` es el `DocEntry` interno (600001), no el número que se ve en SAP (264000001). El buscador de envíos del portal busca también en esta columna.
 
 La partición de `LOL_TRANSPORT_TRACKING` aplica **una única transformación M** — normalizar a mayúsculas iniciales `cliente` y `ciudad_destino` (`Text.Proper`), para que los nombres no lleguen en mayúsculas sostenidas del origen:
 

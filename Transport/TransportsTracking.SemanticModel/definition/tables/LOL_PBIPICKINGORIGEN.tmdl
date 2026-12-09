@@ -55,9 +55,21 @@ table LOL_PBIPICKINGORIGEN
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Numeros de pedido de cliente (ORDR.DocNum) del picking, separados por
+	/// coma y ordenados. Vacio si el picking es de reposicion. Sirve para
+	/// buscar un envio por su pedido: DocumentoOrigen_Picking de LOL_PBITIMEWHS
+	/// es el DocEntry interno, no el numero que ve la gente.
+	column Pedidos
+		dataType: string
+		lineageTag: b463bcf5-b3cb-4133-9aec-2938120b35cd
+		summarizeBy: none
+		sourceColumn: Pedidos
+
+		annotation SummarizationSetBy = Automatic
+
 	partition LOL_PBIPICKINGORIGEN = m
 		mode: import
-		source = Value.NativeQuery(SapHana.Database("192.168.0.231:30015", [Implementation="2.0"]), "SELECT TO_VARCHAR(T1.""AbsEntry"") AS ""Picking"", CASE WHEN COUNT(DISTINCT T1.""BaseObject"") > 1 THEN 3 WHEN MIN(T1.""BaseObject"") = 1250000001 THEN 2 ELSE 1 END AS ""TipoOrigenCode"", CASE WHEN COUNT(DISTINCT T1.""BaseObject"") > 1 THEN 'Mixto' WHEN MIN(T1.""BaseObject"") = 1250000001 THEN 'Reposicion' ELSE 'Pedido de cliente' END AS ""TipoOrigen"", COUNT(DISTINCT T1.""OrderEntry"") AS ""DocumentosOrigen"", COUNT(*) AS ""LineasPicking"" FROM SBO_LOLA_SUCURSAL.""PKL1"" T1 GROUP BY T1.""AbsEntry""")
+		source = Value.NativeQuery(SapHana.Database("192.168.0.231:30015", [Implementation="2.0"]), "SELECT A.*, B.""Pedidos"" FROM (SELECT TO_VARCHAR(T1.""AbsEntry"") AS ""Picking"", CASE WHEN COUNT(DISTINCT T1.""BaseObject"") > 1 THEN 3 WHEN MIN(T1.""BaseObject"") = 1250000001 THEN 2 ELSE 1 END AS ""TipoOrigenCode"", CASE WHEN COUNT(DISTINCT T1.""BaseObject"") > 1 THEN 'Mixto' WHEN MIN(T1.""BaseObject"") = 1250000001 THEN 'Reposicion' ELSE 'Pedido de cliente' END AS ""TipoOrigen"", COUNT(DISTINCT T1.""OrderEntry"") AS ""DocumentosOrigen"", COUNT(*) AS ""LineasPicking"" FROM SBO_LOLA_SUCURSAL.""PKL1"" T1 GROUP BY T1.""AbsEntry"") A LEFT JOIN (SELECT TO_VARCHAR(P.""AbsEntry"") AS ""Picking"", STRING_AGG(TO_VARCHAR(P.""DocNum""), ', ' ORDER BY P.""DocNum"") AS ""Pedidos"" FROM (SELECT DISTINCT T1.""AbsEntry"", T2.""DocNum"" FROM SBO_LOLA_SUCURSAL.""PKL1"" T1 INNER JOIN SBO_LOLA_SUCURSAL.""ORDR"" T2 ON T2.""DocEntry"" = T1.""OrderEntry"" WHERE T1.""BaseObject"" = 17) P GROUP BY P.""AbsEntry"") B ON B.""Picking"" = A.""Picking""")
 
 	annotation PBI_ResultType = Table
 
