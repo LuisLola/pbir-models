@@ -237,8 +237,6 @@ table LOL_PBISALESDELIVERY
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation UnderlyingDateTimeDataType = Date
-
 	column FechaDocumento
 		dataType: dateTime
 		formatString: Long Date
@@ -252,8 +250,6 @@ table LOL_PBISALESDELIVERY
 			defaultHierarchy: LocalDateTable_d3daa372-3498-4f21-948f-bc89f588bb2e.'Jerarquía de fechas'
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation UnderlyingDateTimeDataType = Date
 
 	column FechaEntregaLinea
 		dataType: dateTime
@@ -269,8 +265,6 @@ table LOL_PBISALESDELIVERY
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation UnderlyingDateTimeDataType = Date
-
 	column FechaVencimiento
 		dataType: dateTime
 		formatString: Long Date
@@ -284,8 +278,6 @@ table LOL_PBISALESDELIVERY
 			defaultHierarchy: LocalDateTable_3e401d30-705b-41c0-b32d-7c169cbaf9a1.'Jerarquía de fechas'
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation UnderlyingDateTimeDataType = Date
 
 	column ImporteBrutoLineaMD
 		dataType: double
@@ -553,6 +545,14 @@ table LOL_PBISALESDELIVERY
 		lineageTag: 3973fdb1-f938-4323-85d5-8006a2b6ac00
 		summarizeBy: none
 
+	column U_GSP_LOLURLTRACK
+		dataType: string
+		lineageTag: 4cddab06-d3e0-4afd-bda3-eb964969b9dc
+		summarizeBy: none
+		sourceColumn: U_GSP_LOLURLTRACK
+
+		annotation SummarizationSetBy = Automatic
+
 	partition LOL_PBISALESDELIVERY = m
 		mode: import
 		source =
@@ -561,4 +561,8 @@ table LOL_PBISALESDELIVERY
 				    dbo_LOL_PBISALESDELIVERY = Origen{[Schema="dbo",Item="LOL_PBISALESDELIVERY"]}[Data]
 				in
 				    dbo_LOL_PBISALESDELIVERY
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Exception
 

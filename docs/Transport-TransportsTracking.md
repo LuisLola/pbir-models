@@ -26,7 +26,7 @@ Desde septiembre de 2026 el modelo cubre también el **tramo de almacén** (pick
 | `LOL_PBISTOCKTRANSFERSTATUS` | SQL ETL → `dbo.LOL_PBISTOCKTRANSFERSTATUS` | Hechos de inbound (líneas de transferencia y su estado logístico) |
 | `LOL_PBIMODELITEM` | SQL ETL → `dbo.LOL_PBIMODELITEM` | Dimensión artículo (`Season`, `Categoria`, `Descripcion_modelo`) |
 | `LOL_PBIB2BSALESORDER` | SQL ETL → `dbo.LOL_PBIB2BSALESORDER` | Hechos: líneas de pedido B2B (incluye incidencias, `IsIncidence = "Y"`) |
-| `LOL_PBISALESDELIVERY` | SQL ETL → `dbo.LOL_PBISALESDELIVERY` | Hechos: líneas de albarán de venta |
+| `LOL_PBISALESDELIVERY` | SQL ETL → `dbo.LOL_PBISALESDELIVERY` | Hechos: líneas de albarán de venta. `U_GSP_LOLURLTRACK` es el enlace al seguimiento en la web del transportista (uno por albarán; sin relación con `LOL_TRANSPORT_TRACKING`, el portal lo cruza por `DocNum` = `albaran`) |
 | `Festivos` | Tabla M en línea (festivos nacionales) | Dimensión auxiliar |
 | `Calendario` | Tabla calculada (`CALENDAR` sobre min/max fechas de tracking, picking e inbound) | Dimensión fecha |
 | `SLA Días` | `GENERATESERIES(1,7,1)` | Parámetro (slicer) |
@@ -38,7 +38,7 @@ Desde septiembre de 2026 el modelo cubre también el **tramo de almacén** (pick
 
 Todas las tablas con origen externo leen del **SQL del ETL** (`192.168.0.232` / `hana_etl_admin`; las tablas nuevas, con navegación simple sin transformaciones) **salvo `LOL_PBIPICKINGORIGEN`, que es la única que lee directamente de HANA**. Es **provisional**: la vista `LOL_PBITIMEWHS` trae mezclados los pickings de pedido de cliente y los de solicitud de traslado sin la columna que los separa; lo definitivo es añadir `PKL1."BaseObject"` a la vista del ETL y retirar la consulta nativa. Clasificación: `BaseObject = 17` → pedido de cliente, `1250000001` → solicitud de traslado (reposición), más de uno → mixto (en la práctica ningún picking mezcla los dos).
 
-`Pedidos` son los `ORDR."DocNum"` de las líneas con `BaseObject = 17`, distintos, ordenados y separados por coma («264000001, 264000002»); vacío en las reposiciones. Hace falta porque `LOL_PBITIMEWHS[DocumentoOrigen_Picking]` es el `DocEntry` interno (600001), no el número que se ve en SAP (264000001). El buscador de envíos del portal busca también en esta columna.
+`Pedidos` son los números de documento de origen tal como se ven en SAP, distintos, ordenados y separados por coma: los `ORDR."DocNum"` de las líneas con `BaseObject = 17` (pedido de cliente) y los `OWTQ."DocNum"` de las de `1250000001` (solicitud de traslado), estos con el prefijo «ST» («264000001, 264000002» o «ST 600001»). `DocumentosOrigen` es sólo cuántos hay. Hace falta porque `LOL_PBITIMEWHS[DocumentoOrigen_Picking]` es el `DocEntry` interno (600001), no el número que se ve en SAP (264000001). El buscador de envíos del portal busca también en esta columna.
 
 La partición de `LOL_TRANSPORT_TRACKING` aplica **una única transformación M** — normalizar a mayúsculas iniciales `cliente` y `ciudad_destino` (`Text.Proper`), para que los nombres no lleguen en mayúsculas sostenidas del origen:
 
