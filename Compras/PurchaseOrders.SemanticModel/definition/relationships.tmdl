@@ -307,3 +307,88 @@ relationship 93ce53f7-6b6c-4a63-b853-5796e0aa825f
 	fromColumn: LOL_PBIB2BSALESORDER.DV_FechaComunicacion
 	toColumn: LocalDateTable_cdaa0dc5-ba31-46c3-ba71-266997ed4ea4.Date
 
+relationship f6561f73-0a0d-4862-9f8d-ed343b3e41e7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaEmbarqueReal
+	toColumn: LocalDateTable_796acdd6-0eb7-4bc6-9607-33339622e5f1.Date
+
+relationship 12c86b07-6361-447e-82f2-c502648703a9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaEstadoLineas
+	toColumn: LocalDateTable_23661a03-6daa-47d4-ba3f-ec352fdc8016.Date
+
+relationship d0aeb0d5-6dc0-449b-aa65-2bfff4381194
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaForwarderReceipt
+	toColumn: LocalDateTable_5c50fc97-b17f-4aab-95ab-30144db70533.Date
+
+relationship 87ff460a-f0b1-4560-a4d5-032cea3e2be6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaLlegadaPuertoEstimada
+	toColumn: LocalDateTable_7b398f43-a21b-416d-ae8b-2be16ea33b0e.Date
+
+relationship 606f4150-9418-4c0a-9cdb-82876db82f29
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaLlegadaPuertoReal
+	toColumn: LocalDateTable_93238109-e3ba-4cd0-9ed8-e811d8ff1568.Date
+
+relationship ac3e42bf-5d45-4dc7-a6f7-79cbfdb254a8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaPedidoCompra
+	toColumn: LocalDateTable_928112ab-a8ca-4f52-8f2f-59b818c64d5b.Date
+
+relationship 0838c663-da5a-446b-b948-2e205edfe570
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.FechaSolTras
+	toColumn: LocalDateTable_9521fdd8-c864-46bb-8f47-44db0919b21c.Date
+
+relationship 5713fb8a-08bc-4432-81fd-7d053c06d2cc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBIPURCHASEORDERS.UltFechaRecepTrans
+	toColumn: LocalDateTable_1be2fd1b-33f8-4f69-a82d-8e7abffc545a.Date
+
+relationship f0198379-b080-4942-bfaf-044d0b60cc30
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaEmbarqueReal
+	toColumn: LocalDateTable_54ac0fc4-19b2-45cd-80f9-d13233795bb9.Date
+
+relationship e4696389-5e4b-4951-a237-620c0ffd02ae
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaEstadoLineas
+	toColumn: LocalDateTable_97f858bb-6d0c-4ad3-b52f-f405dad197de.Date
+
+relationship 9abe8e1a-bd50-4da4-a462-64bb23402dec
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaForwarderReceipt
+	toColumn: LocalDateTable_6d6fb24b-2e3e-42fb-a3fa-66148a3dae50.Date
+
+relationship 5f98a63e-6e03-455b-a97b-c6a5cea5eee7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaLlegadaPuertoEstimada
+	toColumn: LocalDateTable_ba42b2f1-71ce-4216-b6a5-4b0a02448494.Date
+
+relationship ff2858a1-6e76-4dc2-a31b-2029a0e0a8e8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaLlegadaPuertoReal
+	toColumn: LocalDateTable_e425ecc2-5123-457b-b10b-8d0d19be7e59.Date
+
+relationship 383f88c8-392a-4e41-a0fd-6f773227db21
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaPedidoCompra
+	toColumn: LocalDateTable_d64537a1-9132-44d6-80e1-cc5f442235c4.Date
+
+relationship e35765a4-da1a-42ff-84b5-41439c544b59
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaRecepcionLinea
+	toColumn: LocalDateTable_ad0af14d-90d2-4723-bde3-1a8a556956b0.Date
+
+relationship 59ecedef-9091-4269-bcad-de6d9790fae6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.FechaSolTras
+	toColumn: LocalDateTable_406668ec-d9a8-4547-93e4-0adefa86146c.Date
+
+relationship f5d4330a-2c91-448a-8fd6-31c7cca2ec08
+	joinOnDateBehavior: datePartOnly
+	fromColumn: LOL_PBISTOCKTRANSFERSTATUS.UltFechaRecepTrans
+	toColumn: LocalDateTable_53d8cf57-d1e6-4e1e-b9eb-5b1309ac22fb.Date
+

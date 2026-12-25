@@ -555,6 +555,150 @@ table LOL_PBISTOCKTRANSFERSTATUS
 
 		annotation SummarizationSetBy = Automatic
 
+	column FechaEmbarqueReal
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2948cab2-fbd0-4d01-8f02-b72781e4b405
+		summarizeBy: none
+		sourceColumn: FechaEmbarqueReal
+
+		variation Variation
+			isDefault
+			relationship: f0198379-b080-4942-bfaf-044d0b60cc30
+			defaultHierarchy: LocalDateTable_54ac0fc4-19b2-45cd-80f9-d13233795bb9.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaEstadoLineas
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: eed5691e-290c-4167-a5c7-15607614c32b
+		summarizeBy: none
+		sourceColumn: FechaEstadoLineas
+
+		variation Variation
+			isDefault
+			relationship: e4696389-5e4b-4951-a237-620c0ffd02ae
+			defaultHierarchy: LocalDateTable_97f858bb-6d0c-4ad3-b52f-f405dad197de.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaForwarderReceipt
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 74e319c3-2365-4736-8acd-3c791ae5974f
+		summarizeBy: none
+		sourceColumn: FechaForwarderReceipt
+
+		variation Variation
+			isDefault
+			relationship: 9abe8e1a-bd50-4da4-a462-64bb23402dec
+			defaultHierarchy: LocalDateTable_6d6fb24b-2e3e-42fb-a3fa-66148a3dae50.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaLlegadaPuertoEstimada
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d29e63f8-bf17-42ff-a7cb-279ec0a1928b
+		summarizeBy: none
+		sourceColumn: FechaLlegadaPuertoEstimada
+
+		variation Variation
+			isDefault
+			relationship: 5f98a63e-6e03-455b-a97b-c6a5cea5eee7
+			defaultHierarchy: LocalDateTable_ba42b2f1-71ce-4216-b6a5-4b0a02448494.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaLlegadaPuertoReal
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8d04f058-f87f-4597-8421-443e9a97340e
+		summarizeBy: none
+		sourceColumn: FechaLlegadaPuertoReal
+
+		variation Variation
+			isDefault
+			relationship: ff2858a1-6e76-4dc2-a31b-2029a0e0a8e8
+			defaultHierarchy: LocalDateTable_e425ecc2-5123-457b-b10b-8d0d19be7e59.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaPedidoCompra
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9f4bb9c6-38ae-4978-875c-33c6ac2bbdec
+		summarizeBy: none
+		sourceColumn: FechaPedidoCompra
+
+		variation Variation
+			isDefault
+			relationship: 383f88c8-392a-4e41-a0fd-6f773227db21
+			defaultHierarchy: LocalDateTable_d64537a1-9132-44d6-80e1-cc5f442235c4.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaRecepcionLinea
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fd62f729-baa3-4fbf-8c76-46767efb3220
+		summarizeBy: none
+		sourceColumn: FechaRecepcionLinea
+
+		variation Variation
+			isDefault
+			relationship: e35765a4-da1a-42ff-84b5-41439c544b59
+			defaultHierarchy: LocalDateTable_ad0af14d-90d2-4723-bde3-1a8a556956b0.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaSolTras
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ec73ef18-31dd-49f1-a07d-2ead5c5ce32a
+		summarizeBy: none
+		sourceColumn: FechaSolTras
+
+		variation Variation
+			isDefault
+			relationship: 59ecedef-9091-4269-bcad-de6d9790fae6
+			defaultHierarchy: LocalDateTable_406668ec-d9a8-4547-93e4-0adefa86146c.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UltFechaRecepTrans
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f8e0c56a-2032-450e-b2d4-75a2c1a00ae1
+		summarizeBy: none
+		sourceColumn: UltFechaRecepTrans
+
+		variation Variation
+			isDefault
+			relationship: f5d4330a-2c91-448a-8fd6-31c7cca2ec08
+			defaultHierarchy: LocalDateTable_53d8cf57-d1e6-4e1e-b9eb-5b1309ac22fb.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition LOL_PBISTOCKTRANSFERSTATUS = m
 		mode: import
 		source =
@@ -570,7 +714,14 @@ table LOL_PBISTOCKTRANSFERSTATUS
 				        dbo_LOL_PBISTOCKTRANSFERSTATUS,
 				        List.Transform(Presentes, each {_, type number}),
 				        "en-US"
+				    ),
+				    // Fechas de roadmap: las anteriores a 2000 son errores de tecleo en SAP (anos 0012, 0204);
+				    // se anulan para no inflar los calendarios automaticos.
+				    ColumnasFecha = List.Intersect({{"FechaForwarderReceipt", "FechaEmbarqueReal", "FechaLlegadaPuertoEstimada", "FechaLlegadaPuertoReal", "FechaEstadoLineas", "FechaSolTras", "FechaPedidoCompra", "UltFechaRecepTrans", "FechaRecepcionLinea"}, Table.ColumnNames(TiposNumericos)}),
+				    FechasLimpias = Table.TransformColumns(
+				        TiposNumericos,
+				        List.Transform(ColumnasFecha, each {_, (d) => if d <> null and Date.From(d) < #date(2000, 1, 1) then null else d, type nullable date})
 				    )
 				in
-				    TiposNumericos
+				    FechasLimpias
 
