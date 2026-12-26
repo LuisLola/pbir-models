@@ -1,34 +1,20 @@
 table LOL_PBITRAFICOTIENDAS
 	lineageTag: f19da2f4-c84d-420c-a262-8e84b0253e7e
 
-	column Aforo
-		dataType: string
-		lineageTag: e70240ff-696f-43dd-b937-35c4bce0537a
-		summarizeBy: none
-		sourceColumn: Aforo
-
-		annotation SummarizationSetBy = Automatic
-
-	column count
-		dataType: string
-		lineageTag: 5e57e0e2-9269-48fd-a8b0-db1fa7a1f408
-		summarizeBy: none
-		sourceColumn: count
-
-		annotation SummarizationSetBy = Automatic
-
 	column Entradas
-		dataType: string
+		dataType: double
+		formatString: #,0.00
 		lineageTag: 87cf5eea-33d1-4e97-944a-5b9d866a27e0
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: Entradas
 
 		annotation SummarizationSetBy = Automatic
 
 	column Exterior
-		dataType: string
+		dataType: double
+		formatString: #,0.00
 		lineageTag: a91858dd-2fb6-49cd-bbec-edf8e3b40983
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: Exterior
 
 		annotation SummarizationSetBy = Automatic
@@ -44,34 +30,30 @@ table LOL_PBITRAFICOTIENDAS
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	/// Tramo de 30 minutos como entero HHMM: 0, 30, 100 ... 2330.
 	column Hora
-		dataType: string
+		dataType: int64
+		formatString: 0
 		lineageTag: 6414ee7c-372e-446d-b946-9229c91adf25
 		summarizeBy: none
 		sourceColumn: Hora
 
-		annotation SummarizationSetBy = Automatic
-
-	column RatioConversion
-		dataType: string
-		lineageTag: 14514af2-73f2-4c58-b693-ef3f1da8543a
-		summarizeBy: none
-		sourceColumn: RatioConversion
-
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column Salidas
-		dataType: string
+		dataType: double
+		formatString: #,0.00
 		lineageTag: ca6bee4c-ceed-432b-a760-2fafdfa08553
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: Salidas
 
 		annotation SummarizationSetBy = Automatic
 
 	column TiempoMedio
-		dataType: string
+		dataType: double
+		formatString: #,0.00
 		lineageTag: c6e5cbb7-3f8d-450e-9878-8d9d0a6f291b
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: TiempoMedio
 
 		annotation SummarizationSetBy = Automatic
@@ -84,28 +66,16 @@ table LOL_PBITRAFICOTIENDAS
 
 		annotation SummarizationSetBy = Automatic
 
-	column DV_Id
-		dataType: string
-		lineageTag: 83b88f6d-c942-40cd-8709-b77e461965a0
-		summarizeBy: none
-		sourceColumn: DV_Id
-
-		annotation SummarizationSetBy = Automatic
-
-	column DV_Nombre
-		dataType: string
-		lineageTag: a30615ae-e24e-4a81-882e-e0c47c885038
-		summarizeBy: none
-		sourceColumn: DV_Nombre
-
-		annotation SummarizationSetBy = Automatic
-
 	partition LOL_PBITRAFICOTIENDAS = m
 		mode: import
 		source =
 				let
+				    // Tabla definitiva desde 26-12-2026 (la antigua dbo.LOL_PBITRAFICOTIENDAS esta vacia).
+				    // Una fila por tienda, dia y tramo de 30 min; clave (TiendaID, Fecha, Hora).
 				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
-				    dbo_LOL_PBITRAFICOTIENDAS = Origen{[Schema="dbo",Item="LOL_PBITRAFICOTIENDAS"]}[Data]
+				    dbo_LOL_TRAFICO_TIENDAS = Origen{[Schema="dbo",Item="LOL_TRAFICO_TIENDAS"]}[Data],
+				    Columnas = Table.SelectColumns(dbo_LOL_TRAFICO_TIENDAS, {"TiendaID", "Fecha", "Hora", "Entradas", "Salidas", "Exterior", "TiempoMedio"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Hora", Int64.Type}, {"Entradas", type number}, {"Salidas", type number}, {"Exterior", type number}, {"TiempoMedio", type number}})
 				in
-				    dbo_LOL_PBITRAFICOTIENDAS
+				    Tipos
 

@@ -1,0 +1,10 @@
+expression RangeStart = #datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: fa022d60-ba27-48d0-8ec9-042e7b24dacb
+
+	annotation PBI_ResultType = DateTime
+
+expression RangeEnd = #datetime(2030, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 77886341-1856-4319-8071-952149efdec4
+
+	annotation PBI_ResultType = DateTime
+

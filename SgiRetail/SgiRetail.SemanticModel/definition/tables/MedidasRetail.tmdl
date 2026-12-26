@@ -1,7 +1,11 @@
 table MedidasRetail
 	lineageTag: 7d3be7f7-79d1-498c-bd82-0b3cb9d5d001
 
-	measure Ventas = SUM(LOL_PBISGIRETAIL[LineTotal])
+	measure Ventas =
+			VAR Corte = [CorteImport]
+			RETURN
+				SUM(LOL_PBISGIRETAIL[LineTotal])
+				+ CALCULATE(SUM(LOL_PBISGIRETAIL_HOY[LineTotal]), KEEPFILTERS(LOL_PBISGIRETAIL_HOY[TicketData] >= Corte))
 		formatString: #,0.00;-#,0.00;#,0.00
 		lineageTag: 5a40a7f9-5cd4-4cef-acd7-1b88cd2a30d4
 
@@ -36,7 +40,11 @@ table MedidasRetail
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: 7faa5831-ab3b-4cb0-8546-6dab58452a7a
 
-	measure Ventas_SinIVA = SUM(LOL_PBISGIRETAIL[LineTotalWithoutTax])
+	measure Ventas_SinIVA =
+			VAR Corte = [CorteImport]
+			RETURN
+				SUM(LOL_PBISGIRETAIL[LineTotalWithoutTax])
+				+ CALCULATE(SUM(LOL_PBISGIRETAIL_HOY[LineTotalWithoutTax]), KEEPFILTERS(LOL_PBISGIRETAIL_HOY[TicketData] >= Corte))
 		formatString: #,0.00;-#,0.00;#,0.00
 		lineageTag: adb82b7b-e87f-41bc-b18b-55ab50f401f8
 
@@ -71,7 +79,11 @@ table MedidasRetail
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: db74c990-bf50-4fe5-a35e-000671e01b79
 
-	measure Cantidad = SUM(LOL_PBISGIRETAIL[Quantity])
+	measure Cantidad =
+			VAR Corte = [CorteImport]
+			RETURN
+				SUM(LOL_PBISGIRETAIL[Quantity])
+				+ CALCULATE(SUM(LOL_PBISGIRETAIL_HOY[Quantity]), KEEPFILTERS(LOL_PBISGIRETAIL_HOY[TicketData] >= Corte))
 		formatString: 0.00
 		lineageTag: 0d9ef0ef-1a29-4c13-8f46-5f55e7a8a101
 
@@ -108,8 +120,9 @@ table MedidasRetail
 
 	measure NumeroTransacciones =
 			CALCULATE(
-				DISTINCTCOUNT(LOL_PBISGIRETAIL[Ticket]),
-				NOT LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"}
+				[TicketsDistintos],
+				NOT LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"},
+				NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN {"VTD", "VRMA"}
 			)
 		formatString: 0
 		lineageTag: 12345678-1234-1234-1234-123456789abc
@@ -169,7 +182,18 @@ table MedidasRetail
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: 87654321-4321-4321-4321-fedcba987656
 
-	measure NumeroClientesUnicos = DISTINCTCOUNT(LOL_PBISGIRETAIL[Cliente])
+	measure NumeroClientesUnicos =
+			// Union de clientes de las dos tablas: un cliente que compro ayer y hoy cuenta una vez.
+			VAR Corte = [CorteImport]
+			RETURN
+				COUNTROWS(
+					DISTINCT(
+						UNION(
+							DISTINCT(LOL_PBISGIRETAIL[Cliente]),
+							CALCULATETABLE(DISTINCT(LOL_PBISGIRETAIL_HOY[Cliente]), KEEPFILTERS(LOL_PBISGIRETAIL_HOY[TicketData] >= Corte))
+						)
+					)
+				)
 		formatString: 0
 		lineageTag: abcdef12-3456-7890-abcd-ef1234567890
 
@@ -230,8 +254,9 @@ table MedidasRetail
 
 	measure NumeroDevoluciones_YTD =
 			CALCULATE(
-				DISTINCTCOUNT(LOL_PBISGIRETAIL[Ticket]),
+				[TicketsDistintos],
 				LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"},
+				LOL_PBISGIRETAIL_HOY[TipoDocumento] IN {"VTD", "VRMA"},
 				DATESBETWEEN(Calendario[Date], [FechaInicioPeriodoSeleccionado], [FechaHastaSeleccionada])
 			)
 		formatString: 0
@@ -242,8 +267,9 @@ table MedidasRetail
 			VAR FechaHasta = [FechaHastaSeleccionada] - 364
 			RETURN
 				CALCULATE(
-					DISTINCTCOUNT(LOL_PBISGIRETAIL[Ticket]),
+					[TicketsDistintos],
 					LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"},
+					LOL_PBISGIRETAIL_HOY[TipoDocumento] IN {"VTD", "VRMA"},
 					DATESBETWEEN(Calendario[Date], FechaInicio, FechaHasta)
 				)
 		formatString: 0
@@ -252,7 +278,7 @@ table MedidasRetail
 	measure Tasa_Devolucion_YTD =
 			VAR TotalTickets =
 				CALCULATE(
-					DISTINCTCOUNT(LOL_PBISGIRETAIL[Ticket]),
+					[TicketsDistintos],
 					DATESBETWEEN(Calendario[Date], [FechaInicioPeriodoSeleccionado], [FechaHastaSeleccionada])
 				)
 			RETURN
@@ -265,7 +291,7 @@ table MedidasRetail
 			VAR FechaHasta = [FechaHastaSeleccionada] - 364
 			VAR TotalTicketsLY =
 				CALCULATE(
-					DISTINCTCOUNT(LOL_PBISGIRETAIL[Ticket]),
+					[TicketsDistintos],
 					DATESBETWEEN(Calendario[Date], FechaInicio, FechaHasta)
 				)
 			RETURN
@@ -276,6 +302,16 @@ table MedidasRetail
 	measure Tasa_Devolucion_YTD_Var = ([Tasa_Devolucion_YTD] - [Tasa_Devolucion_YTD_LY]) * 100
 		formatString: +0.0\p;-0.0\p;0.0\p
 		lineageTag: 12345678-1234-1234-1234-823456789abc
+
+	/// Tickets distintos de las dos tablas. Un ticket es de un solo dia y los dias no se solapan, asi que se pueden sumar.
+	measure TicketsDistintos =
+			VAR Corte = [CorteImport]
+			RETURN
+				DISTINCTCOUNT(LOL_PBISGIRETAIL[Ticket])
+				+ CALCULATE(DISTINCTCOUNT(LOL_PBISGIRETAIL_HOY[Ticket]), KEEPFILTERS(LOL_PBISGIRETAIL_HOY[TicketData] >= Corte))
+		formatString: 0
+		isHidden
+		lineageTag: bd2ff1ae-1d94-46b4-8196-3ac2d6dddd68
 
 	column Column
 		formatString: 0

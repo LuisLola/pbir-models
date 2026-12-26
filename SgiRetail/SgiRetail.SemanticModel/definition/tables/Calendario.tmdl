@@ -312,7 +312,7 @@ table Calendario
 		source =
 				
 				VAR FechaInicio = DATE(2023, 1, 1)
-				VAR FechaFin    = MAX ( TODAY (), MAX ( LOL_PBISGIRETAIL[TicketData] ) )
+				VAR FechaFin    = MAX ( TODAY () + 1, MAX ( LOL_PBISGIRETAIL[TicketData] ) )  // +1: el dia en curso llega por DirectQuery antes del siguiente refresco
 				RETURN
 				ADDCOLUMNS(
 				    CALENDAR(FechaInicio, FechaFin),

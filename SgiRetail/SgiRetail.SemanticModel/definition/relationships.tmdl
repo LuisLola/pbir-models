@@ -64,3 +64,19 @@ relationship 6622e5d6-a1a8-7e7f-8bd4-0e8f6ee2e6bf
 	fromColumn: LOL_PBISGIRETAIL.Temporada
 	toColumn: LOL_PBISEASON.Code
 
+relationship c7c705d0-a6b8-4d5c-895d-978ad4708620
+	fromColumn: LOL_PBISGIRETAIL_HOY.TicketData
+	toColumn: Calendario.Date
+
+relationship 0124cd03-5fc5-4a29-b198-bd083666e9e1
+	fromColumn: LOL_PBISGIRETAIL_HOY.WhsCode
+	toColumn: LOL_PBITIENDAS.TiendaID
+
+relationship 7dfbf532-0661-4e5d-a522-9d0c86370a1f
+	fromColumn: LOL_PBISGIRETAIL_HOY.ItemCode
+	toColumn: LOL_PBIMODELITEM.ItemCode
+
+relationship 6ed43b7d-3e34-45e6-993d-c452bba784c7
+	fromColumn: LOL_PBISGIRETAIL_HOY.Temporada
+	toColumn: LOL_PBISEASON.Code
+

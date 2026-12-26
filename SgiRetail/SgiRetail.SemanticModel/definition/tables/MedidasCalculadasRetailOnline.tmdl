@@ -10,14 +10,12 @@ table MedidasCalculadasRetailOnline
 	/// selectora). Nunca HOY: el modelo se refresca con retraso y comparar
 	/// dias sin dato contra el ano pasado completo hunde todas las evoluciones.
 	measure FechaHastaSeleccionada =
-			VAR Tope =
-				CALCULATE(
-				    MAX( FechaHastaSelector[Date] ),
-				    REMOVEFILTERS( FechaHastaSelector )
-				)
+			// Tope = ultimo dia con venta real (Import o DirectQuery), nunca TODAY():
+			// asi la comparativa con el ano anterior no se estira si la ETL va con retraso.
+			VAR Tope = [UltimaFechaConVenta]
 			VAR Elegida = MAX( FechaHastaSelector[Date] )
 			RETURN
-				COALESCE( Elegida, Tope )
+				MIN( COALESCE( Elegida, Tope ), Tope )
 		formatString: Long Date
 		lineageTag: 2f28bf6e-9c71-43f4-bb13-ff8f8f0a5421
 
@@ -96,6 +94,27 @@ table MedidasCalculadasRetailOnline
 			)
 		formatString: #,0
 		lineageTag: 0d8c77cd-78a3-4914-b71e-872f390cb79b
+
+	/// Primer dia que NO esta en la tabla Import: a partir de el, las ventas salen de LOL_PBISGIRETAIL_HOY (DirectQuery).
+	measure CorteImport = CALCULATE( MAX( LOL_PBISGIRETAIL[TicketData] ), REMOVEFILTERS() ) + 1
+		formatString: Long Date
+		isHidden
+		lineageTag: 268497be-cb97-41bb-a6db-c887d664f35a
+
+	/// Ultimo dia con venta, sumando el historico (Import) y lo reciente (DirectQuery).
+	measure UltimaFechaConVenta =
+			VAR UltImport = CALCULATE( MAX( LOL_PBISGIRETAIL[TicketData] ), REMOVEFILTERS() )
+			VAR UltDQ =
+				CALCULATE(
+				    MAX( LOL_PBISGIRETAIL_HOY[TicketData] ),
+				    REMOVEFILTERS(),
+				    LOL_PBISGIRETAIL_HOY[TicketData] > UltImport
+				)
+			RETURN
+				MAX( UltImport, UltDQ )
+		formatString: Long Date
+		isHidden
+		lineageTag: b9594fec-0509-455e-bfae-867b9dd3ec35
 
 	column Column
 		formatString: 0

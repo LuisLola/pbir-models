@@ -32,7 +32,7 @@ table FechaHastaSelector
 				VAR UltimaVenta = MAX ( LOL_PBISGIRETAIL[TicketData] )
 				RETURN
 				SELECTCOLUMNS(
-				    FILTER ( Calendario, Calendario[Date] <= UltimaVenta ),
+				    FILTER ( Calendario, Calendario[Date] <= MAX ( UltimaVenta, TODAY () ) ),
 				    "Date", Calendario[Date],
 				    "FechaKey", Calendario[FechaKey],
 				    "FechaTexto", FORMAT(Calendario[Date], "dd mmmm yyyy")

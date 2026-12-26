@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["LOL_PBISGIRETAIL","LOL_PBIMODELITEM","LOL_PBITIENDAS","LOL_PBIOBJETIVOSRETAIL","LOL_PBISEASON","LOL_PBITRAFICOTIENDAS","UltimaActualizacion"]
+annotation PBI_QueryOrder = ["LOL_PBISGIRETAIL","LOL_PBISGIRETAIL_HOY","LOL_PBIMODELITEM","LOL_PBITIENDAS","LOL_PBIOBJETIVOSRETAIL","LOL_PBISEASON","LOL_PBITRAFICOTIENDAS","UltimaActualizacion","RangeStart","RangeEnd"]
 
 annotation PBI_ProTooling = ["DevMode","TMDLView_Desktop"]
 
@@ -46,6 +46,7 @@ ref table MedidasCatalogo
 ref table ParamTopN
 ref table OrdenSelector
 ref table UltimaActualizacion
+ref table LOL_PBISGIRETAIL_HOY
 
 ref cultureInfo es-ES
 

@@ -1,0 +1,111 @@
+/// Ventas recientes en DirectQuery. Las medidas base solo suman los dias posteriores al ultimo dia cargado en LOL_PBISGIRETAIL (Import), ver [CorteImport].
+table LOL_PBISGIRETAIL_HOY
+	isHidden
+	lineageTag: 57036e78-f96b-4585-9fc3-0c4b2bfcda4d
+
+	column Cliente
+		dataType: string
+		isHidden
+		lineageTag: f92ae8d5-1e22-4289-a26c-ebf5e707c4c7
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemCode
+		dataType: string
+		isHidden
+		lineageTag: 544635c2-b26b-4e82-bf64-c4af4df4a656
+		summarizeBy: none
+		sourceColumn: ItemCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineTotal
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 017db7aa-34fa-4d90-acbd-02f3be1f1015
+		summarizeBy: none
+		sourceColumn: LineTotal
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineTotalWithoutTax
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 733a25ea-fa65-466a-8b8f-f6a4917289f7
+		summarizeBy: none
+		sourceColumn: LineTotalWithoutTax
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 9fcd6d7a-f9c1-4c56-bbf3-938388ef84d4
+		summarizeBy: none
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Temporada
+		dataType: string
+		isHidden
+		lineageTag: afdc92a0-f7b4-41bd-b1ba-7d2bd1bd122f
+		summarizeBy: none
+		sourceColumn: Temporada
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ticket
+		dataType: string
+		isHidden
+		lineageTag: 282d2bbb-d38f-4420-a807-3c759a90c203
+		summarizeBy: none
+		sourceColumn: Ticket
+
+		annotation SummarizationSetBy = Automatic
+
+	column TicketData
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 8cc57590-0307-47f1-b42c-965b781346a5
+		summarizeBy: none
+		sourceColumn: TicketData
+
+		annotation SummarizationSetBy = Automatic
+
+	column TipoDocumento
+		dataType: string
+		isHidden
+		lineageTag: 5e1fba50-92f8-4fed-8079-2386406c94de
+		summarizeBy: none
+		sourceColumn: TipoDocumento
+
+		annotation SummarizationSetBy = Automatic
+
+	column WhsCode
+		dataType: string
+		isHidden
+		lineageTag: 21d80056-90e4-48e1-985d-ae4955b84f27
+		summarizeBy: none
+		sourceColumn: WhsCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition LOL_PBISGIRETAIL_HOY = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
+				    dbo_LOL_PBISGIRETAIL = Origen{[Schema="dbo",Item="LOL_PBISGIRETAIL"]}[Data],
+				    Columnas = Table.SelectColumns(dbo_LOL_PBISGIRETAIL, {"Cliente", "ItemCode", "LineTotal", "LineTotalWithoutTax", "Quantity", "Temporada", "Ticket", "TicketData", "TipoDocumento", "WhsCode"})
+				in
+				    Columnas
+
+	annotation PBI_ResultType = Table
+
