@@ -187,7 +187,7 @@ table LOL_PBITIENDAS
 		annotation SummarizationSetBy = Automatic
 
 	partition LOL_PBITIENDAS = m
-		mode: import
+		mode: dual
 		source =
 				let
 				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
