@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["LOL_PBISGIRETAIL","LOL_PBISGIRETAIL_HOY","LOL_PBIMODELITEM","LOL_PBITIENDAS","LOL_PBIOBJETIVOSRETAIL","LOL_PBISEASON","LOL_PBITRAFICOTIENDAS","UltimaActualizacion","RangeStart","RangeEnd"]
+annotation PBI_QueryOrder = ["LOL_PBISGIRETAIL","LOL_PBISGIRETAIL_HOY","LOL_PBIMODELITEM","LOL_PBITIENDAS","LOL_PBIOBJETIVOSRETAIL","LOL_PBISEASON","LOL_PBITRAFICOTIENDAS","LOL_PBITRAFICOTIENDAS_HOY","UltimaActualizacion","RangeStart","RangeEnd"]
 
 annotation PBI_ProTooling = ["DevMode","TMDLView_Desktop"]
 
@@ -18,9 +18,6 @@ ref table LOL_PBISGIRETAIL
 ref table DateTableTemplate_ad24ab92-1f21-4e82-b3c6-ce1f9e3f6ad1
 ref table LOL_PBIMODELITEM
 ref table LOL_PBITIENDAS
-ref table LocalDateTable_c09b8fda-e316-4949-83d0-39c51d72ee12
-ref table LocalDateTable_d8f78174-10d6-4798-b70b-de86efbb2ded
-ref table LocalDateTable_5e8c4207-86aa-4501-a175-6e2eea69c703
 ref table LOL_PBIOBJETIVOSRETAIL
 ref table LOL_PBISEASON
 ref table LocalDateTable_d1c9393b-e166-4c48-a133-54c3f7a82ac7
@@ -34,6 +31,7 @@ ref table MedidasB2C1
 ref table MedidasCalculadasRetailOnline
 ref table MedidasSelector
 ref table LOL_PBITRAFICOTIENDAS
+ref table LOL_PBITRAFICOTIENDAS_HOY
 ref table MedidasRetail
 ref table MedidasObjetivosRetail
 ref table MedidasTrafico

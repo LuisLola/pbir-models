@@ -115,9 +115,9 @@ table MedidasDesempeño
 			VAR FI = DATE(YEAR(FH), 1, 1)
 			VAR FHLY = FH - 364
 			VAR FILY = DATE(YEAR(FHLY), 1, 1)
-			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FI, FH))
+			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FI, FH), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TA = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FI, FH))
-			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FILY, FHLY))
+			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FILY, FHLY), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TL = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FILY, FHLY))
 			RETURN DIVIDE(DIVIDE(CA, TA) - DIVIDE(CL, TL), DIVIDE(CL, TL))
 		formatString: +0%;-0%;0%
@@ -128,9 +128,9 @@ table MedidasDesempeño
 			VAR FI = DATE(YEAR(FH), MONTH(FH), 1)
 			VAR FHLY = FH - 364
 			VAR FILY = DATE(YEAR(FHLY), MONTH(FHLY), 1)
-			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FI, FH))
+			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FI, FH), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TA = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FI, FH))
-			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FILY, FHLY))
+			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FILY, FHLY), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TL = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FILY, FHLY))
 			RETURN DIVIDE(DIVIDE(CA, TA) - DIVIDE(CL, TL), DIVIDE(CL, TL))
 		formatString: +0%;-0%;0%
@@ -141,9 +141,9 @@ table MedidasDesempeño
 			VAR FI = FH - WEEKDAY(FH, 2) + 1
 			VAR FHLY = FH - 364
 			VAR FILY = FHLY - WEEKDAY(FHLY, 2) + 1
-			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FI, FH))
+			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FI, FH), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TA = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FI, FH))
-			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FILY, FHLY))
+			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FILY, FHLY), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TL = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FILY, FHLY))
 			RETURN DIVIDE(DIVIDE(CA, TA) - DIVIDE(CL, TL), DIVIDE(CL, TL))
 		formatString: +0%;-0%;0%
@@ -152,9 +152,9 @@ table MedidasDesempeño
 	measure UPT_Evol_Dia =
 			VAR FH = [FechaHastaSeleccionada]
 			VAR FHLY = FH - 364
-			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FH, FH))
+			VAR CA = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FH, FH), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TA = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FH, FH))
-			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FHLY, FHLY))
+			VAR CL = CALCULATE([Cantidad], DATESBETWEEN(Calendario[Date], FHLY, FHLY), KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}))
 			VAR TL = CALCULATE([NumeroTransacciones], DATESBETWEEN(Calendario[Date], FHLY, FHLY))
 			RETURN DIVIDE(DIVIDE(CA, TA) - DIVIDE(CL, TL), DIVIDE(CL, TL))
 		formatString: +0%;-0%;0%

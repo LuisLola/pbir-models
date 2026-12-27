@@ -16,11 +16,6 @@ table LOL_PBITIENDAS
 		summarizeBy: none
 		sourceColumn: FechaApertura
 
-		variation Variación
-			isDefault
-			relationship: 22a44b83-d8e5-4f43-9e52-be68282bb742
-			defaultHierarchy: LocalDateTable_c09b8fda-e316-4949-83d0-39c51d72ee12.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -32,11 +27,6 @@ table LOL_PBITIENDAS
 		summarizeBy: none
 		sourceColumn: FechaCierre
 
-		variation Variación
-			isDefault
-			relationship: d457208b-6ec5-442e-a0bb-bad6d29d05fe
-			defaultHierarchy: LocalDateTable_d8f78174-10d6-4798-b70b-de86efbb2ded.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -47,11 +37,6 @@ table LOL_PBITIENDAS
 		lineageTag: d7f9c11c-5ee7-4c9b-861a-82a6dd219443
 		summarizeBy: none
 		sourceColumn: FechaComunicacion
-
-		variation Variación
-			isDefault
-			relationship: b076edc0-6887-4df8-a11f-b28e3b644b25
-			defaultHierarchy: LocalDateTable_5e8c4207-86aa-4501-a175-6e2eea69c703.'Jerarquía de fechas'
 
 		annotation SummarizationSetBy = Automatic
 

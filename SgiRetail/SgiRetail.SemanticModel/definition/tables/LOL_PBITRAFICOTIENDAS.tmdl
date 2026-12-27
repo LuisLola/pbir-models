@@ -75,7 +75,10 @@ table LOL_PBITRAFICOTIENDAS
 				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
 				    dbo_LOL_TRAFICO_TIENDAS = Origen{[Schema="dbo",Item="LOL_TRAFICO_TIENDAS"]}[Data],
 				    Columnas = Table.SelectColumns(dbo_LOL_TRAFICO_TIENDAS, {"TiendaID", "Fecha", "Hora", "Entradas", "Salidas", "Exterior", "TiempoMedio"}),
-				    Tipos = Table.TransformColumnTypes(Columnas, {{"Hora", Int64.Type}, {"Entradas", type number}, {"Salidas", type number}, {"Exterior", type number}, {"TiempoMedio", type number}})
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"Hora", Int64.Type}, {"Entradas", type number}, {"Salidas", type number}, {"Exterior", type number}, {"TiempoMedio", type number}}),
+				    // Historico en Import: hasta AYER. El dia en curso lo sirve LOL_PBITRAFICOTIENDAS_HOY (DirectQuery).
+				    Hoy = Date.From(DateTime.LocalNow()),
+				    Filtrado = Table.SelectRows(Tipos, each [Fecha] < Hoy)
 				in
-				    Tipos
+				    Filtrado
 

@@ -228,15 +228,21 @@ table MedidasRetail
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: c1888c60-7424-46b1-b0a4-31df2c2f3c9b
 
-	measure UPT = DIVIDE([Cantidad], [NumeroTransacciones])
+	measure UPT =
+			-- Unidades sin familias 98 (embalajes) y 99 (publicidad); tickets = NumeroTransacciones
+			DIVIDE(CALCULATE([Cantidad], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"})), [NumeroTransacciones])
 		formatString: 0.0
 		lineageTag: abcdef12-3456-7890-abcd-ef1234567891
 
-	measure UPT_YTD = DIVIDE([Cantidad_YTD], [NumeroTransacciones_YTD])
+	measure UPT_YTD =
+			-- Unidades sin familias 98 (embalajes) y 99 (publicidad); tickets = NumeroTransacciones
+			DIVIDE(CALCULATE([Cantidad_YTD], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"})), [NumeroTransacciones_YTD])
 		formatString: 0.0
 		lineageTag: 79cd9e27-a5b1-4d64-8a20-5400a0c9d915
 
-	measure UPT_LY = DIVIDE([Cantidad_YTD_LY], [NumeroTransacciones_LY])
+	measure UPT_LY =
+			-- Unidades sin familias 98 (embalajes) y 99 (publicidad); tickets = NumeroTransacciones
+			DIVIDE(CALCULATE([Cantidad_YTD_LY], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"})), [NumeroTransacciones_LY])
 		formatString: 0.0
 		lineageTag: abcdef12-3456-7890-abcd-ef1234567892
 

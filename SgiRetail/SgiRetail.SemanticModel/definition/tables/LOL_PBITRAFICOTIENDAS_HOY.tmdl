@@ -1,0 +1,68 @@
+/// Trafico del dia en curso en DirectQuery. [Entradas] y [Exterior] solo suman aqui los dias posteriores al ultimo dia cargado en LOL_PBITRAFICOTIENDAS (Import).
+table LOL_PBITRAFICOTIENDAS_HOY
+	isHidden
+	lineageTag: f6ddc382-9bfd-45cf-a660-ce17beb3ec96
+
+	column Entradas
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 69811af8-48e8-4ece-b195-69ea0dd88bbb
+		summarizeBy: none
+		sourceColumn: Entradas
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exterior
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: ebc13f86-ecb6-4270-802e-4bf90524fdb3
+		summarizeBy: none
+		sourceColumn: Exterior
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 20cca419-0984-4a2e-b16e-11a1ec234b22
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hora
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f0e16b4f-2634-4e13-9c3a-8fd261d7e4ee
+		summarizeBy: none
+		sourceColumn: Hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column TiendaID
+		dataType: string
+		isHidden
+		lineageTag: 3ba7f344-15f4-49e5-a4ad-be33749ce27c
+		summarizeBy: none
+		sourceColumn: TiendaID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition LOL_PBITRAFICOTIENDAS_HOY = m
+		mode: directQuery
+		source =
+				let
+				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
+				    dbo_LOL_TRAFICO_TIENDAS = Origen{[Schema="dbo",Item="LOL_TRAFICO_TIENDAS"]}[Data],
+				    Columnas = Table.SelectColumns(dbo_LOL_TRAFICO_TIENDAS, {"TiendaID", "Fecha", "Hora", "Entradas", "Exterior"})
+				in
+				    Columnas
+
+	annotation PBI_ResultType = Table
+

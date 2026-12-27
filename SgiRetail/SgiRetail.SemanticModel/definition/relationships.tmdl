@@ -1,18 +1,3 @@
-relationship 22a44b83-d8e5-4f43-9e52-be68282bb742
-	joinOnDateBehavior: datePartOnly
-	fromColumn: LOL_PBITIENDAS.FechaApertura
-	toColumn: LocalDateTable_c09b8fda-e316-4949-83d0-39c51d72ee12.Date
-
-relationship d457208b-6ec5-442e-a0bb-bad6d29d05fe
-	joinOnDateBehavior: datePartOnly
-	fromColumn: LOL_PBITIENDAS.FechaCierre
-	toColumn: LocalDateTable_d8f78174-10d6-4798-b70b-de86efbb2ded.Date
-
-relationship b076edc0-6887-4df8-a11f-b28e3b644b25
-	joinOnDateBehavior: datePartOnly
-	fromColumn: LOL_PBITIENDAS.FechaComunicacion
-	toColumn: LocalDateTable_5e8c4207-86aa-4501-a175-6e2eea69c703.Date
-
 relationship 719cf672-2237-417f-9811-b29958b3933b
 	joinOnDateBehavior: datePartOnly
 	fromColumn: LOL_PBISEASON.FechaInicioB2B
@@ -79,4 +64,12 @@ relationship 7dfbf532-0661-4e5d-a522-9d0c86370a1f
 relationship 6ed43b7d-3e34-45e6-993d-c452bba784c7
 	fromColumn: LOL_PBISGIRETAIL_HOY.Temporada
 	toColumn: LOL_PBISEASON.Code
+
+relationship d6c6909b-cb46-444e-bf04-816f9ab94019
+	fromColumn: LOL_PBITRAFICOTIENDAS_HOY.Fecha
+	toColumn: Calendario.Date
+
+relationship fc8cae3f-14d7-4d70-b8a6-faba2f183932
+	fromColumn: LOL_PBITRAFICOTIENDAS_HOY.TiendaID
+	toColumn: LOL_PBITIENDAS.KCuentaPersona
 

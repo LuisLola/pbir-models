@@ -1,7 +1,12 @@
 table MedidasTrafico
 	lineageTag: d33f9bea-5fa0-48ce-b1c7-8130a8f2b506
 
-	measure Entradas = SUM(LOL_PBITRAFICOTIENDAS[Entradas])
+	/// Historico (Import) + dias posteriores al ultimo dia importado (DirectQuery), sin duplicar.
+	measure Entradas =
+			VAR Corte = CALCULATE( MAX( LOL_PBITRAFICOTIENDAS[Fecha] ), REMOVEFILTERS() ) + 1
+			RETURN
+				SUM(LOL_PBITRAFICOTIENDAS[Entradas])
+				+ CALCULATE(SUM(LOL_PBITRAFICOTIENDAS_HOY[Entradas]), KEEPFILTERS(LOL_PBITRAFICOTIENDAS_HOY[Fecha] >= Corte))
 		formatString: #,0
 		lineageTag: 45003ec6-ee92-4684-bb01-18fe899f5c28
 
@@ -36,7 +41,12 @@ table MedidasTrafico
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: d3f1e9d3-66c4-4070-af99-2c3e6f4d5b9c
 
-	measure Exterior = SUM(LOL_PBITRAFICOTIENDAS[Exterior])
+	/// Historico (Import) + dias posteriores al ultimo dia importado (DirectQuery), sin duplicar.
+	measure Exterior =
+			VAR Corte = CALCULATE( MAX( LOL_PBITRAFICOTIENDAS[Fecha] ), REMOVEFILTERS() ) + 1
+			RETURN
+				SUM(LOL_PBITRAFICOTIENDAS[Exterior])
+				+ CALCULATE(SUM(LOL_PBITRAFICOTIENDAS_HOY[Exterior]), KEEPFILTERS(LOL_PBITRAFICOTIENDAS_HOY[Fecha] >= Corte))
 		formatString: #,0
 		lineageTag: a5a24c0e-b230-46f8-8f37-3b776f96a71f
 
