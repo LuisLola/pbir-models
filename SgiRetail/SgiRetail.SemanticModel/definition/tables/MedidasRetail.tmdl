@@ -229,20 +229,20 @@ table MedidasRetail
 		lineageTag: c1888c60-7424-46b1-b0a4-31df2c2f3c9b
 
 	measure UPT =
-			-- Unidades sin familias 98 (embalajes) y 99 (publicidad); tickets = NumeroTransacciones
-			DIVIDE(CALCULATE([Cantidad], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"})), [NumeroTransacciones])
+			-- Unidades vendidas sin familias 98 (embalajes) y 99 (publicidad) ni devoluciones VTD/VRMA; tickets = NumeroTransacciones (tambien sin VTD/VRMA)
+			DIVIDE(CALCULATE([Cantidad], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}), KEEPFILTERS(NOT LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"}), KEEPFILTERS(NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN {"VTD", "VRMA"})), [NumeroTransacciones])
 		formatString: 0.0
 		lineageTag: abcdef12-3456-7890-abcd-ef1234567891
 
 	measure UPT_YTD =
-			-- Unidades sin familias 98 (embalajes) y 99 (publicidad); tickets = NumeroTransacciones
-			DIVIDE(CALCULATE([Cantidad_YTD], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"})), [NumeroTransacciones_YTD])
+			-- Unidades vendidas sin familias 98 (embalajes) y 99 (publicidad) ni devoluciones VTD/VRMA; tickets = NumeroTransacciones (tambien sin VTD/VRMA)
+			DIVIDE(CALCULATE([Cantidad_YTD], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}), KEEPFILTERS(NOT LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"}), KEEPFILTERS(NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN {"VTD", "VRMA"})), [NumeroTransacciones_YTD])
 		formatString: 0.0
 		lineageTag: 79cd9e27-a5b1-4d64-8a20-5400a0c9d915
 
 	measure UPT_LY =
-			-- Unidades sin familias 98 (embalajes) y 99 (publicidad); tickets = NumeroTransacciones
-			DIVIDE(CALCULATE([Cantidad_YTD_LY], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"})), [NumeroTransacciones_LY])
+			-- Unidades vendidas sin familias 98 (embalajes) y 99 (publicidad) ni devoluciones VTD/VRMA; tickets = NumeroTransacciones (tambien sin VTD/VRMA)
+			DIVIDE(CALCULATE([Cantidad_YTD_LY], KEEPFILTERS(NOT LOL_PBIMODELITEM[Codigo_familia_agregada] IN {"98", "99"}), KEEPFILTERS(NOT LOL_PBISGIRETAIL[TipoDocumento] IN {"VTD", "VRMA"}), KEEPFILTERS(NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN {"VTD", "VRMA"})), [NumeroTransacciones_LY])
 		formatString: 0.0
 		lineageTag: abcdef12-3456-7890-abcd-ef1234567892
 

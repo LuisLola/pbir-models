@@ -58,11 +58,11 @@ table LOL_PBITRAFICOTIENDAS_HOY
 		mode: directQuery
 		source =
 				let
+				    // Solo los ultimos 7 dias (SQL evalua GETDATE en cada consulta). Margen por si fallan refrescos: las medidas cortan en MAX(Fecha importada)+1.
 				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
-				    dbo_LOL_TRAFICO_TIENDAS = Origen{[Schema="dbo",Item="LOL_TRAFICO_TIENDAS"]}[Data],
-				    Columnas = Table.SelectColumns(dbo_LOL_TRAFICO_TIENDAS, {"TiendaID", "Fecha", "Hora", "Entradas", "Exterior"})
+				    Recientes = Value.NativeQuery(Origen, "SELECT TiendaID, Fecha, Hora, Entradas, Exterior FROM dbo.LOL_TRAFICO_TIENDAS WHERE Fecha >= DATEADD(day, -7, CAST(GETDATE() AS date))", null, [EnableFolding = true])
 				in
-				    Columnas
+				    Recientes
 
 	annotation PBI_ResultType = Table
 
