@@ -316,7 +316,7 @@ table LOL_TRANSPORT_TRACKING
 
 	column dias_entrega_natural =
 			VAR s = LOL_TRANSPORT_TRACKING[f_inicio]
-			VAR e = LOL_TRANSPORT_TRACKING[fecha_entregado]
+			VAR e = LOL_TRANSPORT_TRACKING[fecha_entrega_real]
 			VAR eD = IF ( ISBLANK ( e ), BLANK (), DATE ( YEAR ( e ), MONTH ( e ), DAY ( e ) ) )
 			RETURN IF ( NOT ISBLANK ( eD ) && NOT ISBLANK ( s ) && eD >= s && DATEDIFF ( s, eD, DAY ) < 60, MAX ( DATEDIFF ( s, eD, DAY ), 1 ) )
 		dataType: int64
@@ -328,7 +328,7 @@ table LOL_TRANSPORT_TRACKING
 
 	column dias_entrega_laborables =
 			VAR s = LOL_TRANSPORT_TRACKING[f_inicio]
-			VAR e = LOL_TRANSPORT_TRACKING[fecha_entregado]
+			VAR e = LOL_TRANSPORT_TRACKING[fecha_entrega_real]
 			VAR eD = IF ( ISBLANK ( e ), BLANK (), DATE ( YEAR ( e ), MONTH ( e ), DAY ( e ) ) )
 			RETURN
 			    IF (
@@ -412,7 +412,7 @@ table LOL_TRANSPORT_TRACKING
 
 		annotation SummarizationSetBy = Automatic
 
-	column sla_objetivo = VAR t = LOL_TRANSPORT_TRACKING[transportista_norm] VAR p = UPPER ( TRIM ( COALESCE ( LOL_TRANSPORT_TRACKING[pais_destino], "" ) ) ) VAR esUPS = CONTAINSSTRING ( t, "UPS" ) VAR _raw = LOL_TRANSPORT_TRACKING[ciudad_destino] VAR _pAL = IF ( ISBLANK ( _raw ), 0, FIND ( " - AL ", _raw, 1, 0 ) ) VAR _postal = IF ( _pAL > 0, TRIM ( LEFT ( _raw, _pAL - 1 ) ), "" ) VAR _bal = LEFT ( _postal, 2 ) = "07" RETURN SWITCH ( TRUE (), t = "TIPSA" && p = "ES" && _bal, 3, t = "TIPSA" && p = "ES", 1, t = "TIPSA" && p = "PT", 3, t = "TIPSA" && p = "AD", 4, esUPS && p = "ES", 1, esUPS && p IN { "PT", "FR", "AD", "MC", "BE", "NL", "LU", "DE", "CH", "AT", "IT" }, 2, esUPS && p IN { "GB", "IE", "DK", "PL", "CZ", "SK", "HU", "SI", "HR" }, 3, esUPS && p IN { "SE", "FI", "NO", "EE", "LV", "LT", "RO", "BG", "GR", "RS", "BA", "ME", "MK", "AL", "XK" }, 4, esUPS && p IN { "MD", "UA", "TR", "CY", "MT", "IS" }, 5, 3 )
+	column sla_objetivo = VAR t = LOL_TRANSPORT_TRACKING[transportista_norm] VAR p = UPPER ( TRIM ( COALESCE ( LOL_TRANSPORT_TRACKING[pais_destino], "" ) ) ) VAR esUPS = CONTAINSSTRING ( t, "UPS" ) VAR _raw = LOL_TRANSPORT_TRACKING[ciudad_destino] VAR _pAL = IF ( ISBLANK ( _raw ), 0, FIND ( " - AL ", _raw, 1, 0 ) ) VAR _postal = IF ( _pAL > 0, TRIM ( LEFT ( _raw, _pAL - 1 ) ), "" ) VAR _bal = LEFT ( _postal, 2 ) = "07" RETURN SWITCH ( TRUE (), t = "TIPSA" && p = "ES" && _bal, 3, t = "TIPSA" && p = "ES", 1, t = "TIPSA" && p = "PT", 3, t = "TIPSA" && p = "AD", 4, esUPS && p = "ES", 1, esUPS && p IN { "PT", "FR", "AD", "MC", "BE", "NL", "LU", "DE", "CH", "AT", "IT" }, 2, esUPS && p IN { "GB", "IE", "DK", "PL", "CZ", "SK", "HU", "SI", "HR" }, 3, esUPS && p IN { "SE", "FI", "NO", "EE", "LV", "LT", "RO", "BG", "GR", "EL", "RS", "BA", "ME", "MK", "AL", "XK" }, 4, esUPS && p IN { "MD", "UA", "TR", "CY", "MT", "IS" }, 5, 3 )
 		dataType: int64
 		formatString: 0
 		lineageTag: d1c00000-0000-4000-8000-00000000000e
@@ -515,7 +515,7 @@ table LOL_TRANSPORT_TRACKING
 
 	column dias_entrega_laborables2 =
 			VAR s = LOL_TRANSPORT_TRACKING[f_inicio]
-			VAR e = LOL_TRANSPORT_TRACKING[fecha_entregado]
+			VAR e = LOL_TRANSPORT_TRACKING[fecha_entrega_real]
 			VAR eD = IF ( ISBLANK ( e ), BLANK (), DATE ( YEAR ( e ), MONTH ( e ), DAY ( e ) ) )
 			RETURN
 			    IF (
@@ -557,13 +557,13 @@ table LOL_TRANSPORT_TRACKING
 
 	/// Lo que la mercancia espera desde que el almacen termina hasta que el
 	/// transportista la recoge. Es la pata que faltaba.
-	column 'Días 40 a recogida' = IF ( NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ) ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio] ), DIVIDE ( DATEDIFF ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ), LOL_TRANSPORT_TRACKING[f_inicio], MINUTE ), 1440 ) )
+	column 'Días 40 a recogida' = IF ( NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ) ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio_hora] ), DIVIDE ( DATEDIFF ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ), LOL_TRANSPORT_TRACKING[f_inicio_hora], MINUTE ), 1440 ) )
 		formatString: #,0.0;-#,0.0;0
 		lineageTag: f3b23715-cafb-4eb5-a6db-83c4e6171c04
 		summarizeBy: average
 
 	/// Transporte real, sin truncar a entero.
-	column 'Días recogida a entrega' = IF ( NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio] ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[fecha_entrega_real] ), DIVIDE ( DATEDIFF ( LOL_TRANSPORT_TRACKING[f_inicio], LOL_TRANSPORT_TRACKING[fecha_entrega_real], MINUTE ), 1440 ) )
+	column 'Días recogida a entrega' = IF ( NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio_hora] ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[fecha_entrega_real] ), DIVIDE ( DATEDIFF ( LOL_TRANSPORT_TRACKING[f_inicio_hora], LOL_TRANSPORT_TRACKING[fecha_entrega_real], MINUTE ), 1440 ) )
 		formatString: #,0.0;-#,0.0;0
 		lineageTag: 4034792a-6a78-45fe-85eb-0b5c48b5476c
 		summarizeBy: average
@@ -573,6 +573,16 @@ table LOL_TRANSPORT_TRACKING
 		formatString: #,0.0;-#,0.0;0
 		lineageTag: cdda6422-af20-4247-a11c-a5b527030c53
 		summarizeBy: average
+
+	/// Igual que f_inicio pero CON la hora (f_inicio va truncado a la fecha porque
+	/// se relaciona con el calendario y alimenta los dias enteros). Para los tramos en decimales.
+	column f_inicio_hora = IF ( LOL_TRANSPORT_TRACKING[transportista_norm] = "UPS", COALESCE ( LOL_TRANSPORT_TRACKING[fecha_recogido], LOL_TRANSPORT_TRACKING[fecha_en_transito], LOL_TRANSPORT_TRACKING[fecha_lanzamiento] ), COALESCE ( LOL_TRANSPORT_TRACKING[fecha_en_transito], LOL_TRANSPORT_TRACKING[fecha_recogido], LOL_TRANSPORT_TRACKING[fecha_lanzamiento] ) )
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5f1a2c3e-7b4d-4e8a-9c1f-2d3e4f5a6b70
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
 
 	partition LOL_TRANSPORT_TRACKING = m
 		mode: import

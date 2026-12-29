@@ -69,7 +69,7 @@ table _Medidas
 		displayFolder: 3 Tiempo
 		lineageTag: d1ed0000-0000-4000-8000-0000000000ed
 
-	measure '% A Tiempo' = DIVIDE ( [A Tiempo], [Envios Con Tiempo Lab] )
+	measure '% A Tiempo' = VAR n = [Envios Con Tiempo Lab] RETURN IF ( n > 0, DIVIDE ( [A Tiempo] + 0, n ) )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 3 Tiempo
 		lineageTag: d1ed0000-0000-4000-8000-0000000000ee
@@ -702,14 +702,14 @@ table _Medidas
 	/// Sale NEGATIVO y esta bien: el 91,7% de los envios los recoge el
 	/// transportista antes de que se selle el 60. El 60 es un cierre
 	/// administrativo posterior, no la salida de la mercancia.
-	measure 'Tramo 60 a recogida (días)' = VAR Base = FILTER ( LOL_TRANSPORT_TRACKING, NOT ISBLANK ( LOL_TRANSPORT_TRACKING[fecha_entrega_real] ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog60] ) ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio] ) && LOL_TRANSPORT_TRACKING[fecha_entrega_real] >= RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) RETURN AVERAGEX ( Base, DIVIDE ( DATEDIFF ( RELATED ( LOL_PBITIMEWHS[FechaLog60] ), LOL_TRANSPORT_TRACKING[f_inicio], HOUR ), 24 ) )
+	measure 'Tramo 60 a recogida (días)' = VAR Base = FILTER ( LOL_TRANSPORT_TRACKING, NOT ISBLANK ( LOL_TRANSPORT_TRACKING[fecha_entrega_real] ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog60] ) ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio] ) && LOL_TRANSPORT_TRACKING[fecha_entrega_real] >= RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) RETURN AVERAGEX ( Base, DIVIDE ( DATEDIFF ( RELATED ( LOL_PBITIMEWHS[FechaLog60] ), LOL_TRANSPORT_TRACKING[f_inicio_hora], HOUR ), 24 ) )
 		formatString: #,0.0;-#,0.0;0
 		displayFolder: 3 Tiempo\20 a entrega
 		lineageTag: 794ae1b8-1f2d-4348-a1cb-05b234f842a6
 
 	/// Transporte real, de la recogida a la entrega. Es mayor que la columna
 	/// dias_entrega_natural, que viene truncada a dias enteros.
-	measure 'Tramo recogida a entrega (días)' = VAR Base = FILTER ( LOL_TRANSPORT_TRACKING, NOT ISBLANK ( LOL_TRANSPORT_TRACKING[fecha_entrega_real] ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog60] ) ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio] ) && LOL_TRANSPORT_TRACKING[fecha_entrega_real] >= RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) RETURN AVERAGEX ( Base, DIVIDE ( DATEDIFF ( LOL_TRANSPORT_TRACKING[f_inicio], LOL_TRANSPORT_TRACKING[fecha_entrega_real], HOUR ), 24 ) )
+	measure 'Tramo recogida a entrega (días)' = VAR Base = FILTER ( LOL_TRANSPORT_TRACKING, NOT ISBLANK ( LOL_TRANSPORT_TRACKING[fecha_entrega_real] ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog40] ) ) && NOT ISBLANK ( RELATED ( LOL_PBITIMEWHS[FechaLog60] ) ) && NOT ISBLANK ( LOL_TRANSPORT_TRACKING[f_inicio] ) && LOL_TRANSPORT_TRACKING[fecha_entrega_real] >= RELATED ( LOL_PBITIMEWHS[FechaLog20] ) ) RETURN AVERAGEX ( Base, DIVIDE ( DATEDIFF ( LOL_TRANSPORT_TRACKING[f_inicio_hora], LOL_TRANSPORT_TRACKING[fecha_entrega_real], HOUR ), 24 ) )
 		formatString: #,0.0;-#,0.0;0
 		displayFolder: 3 Tiempo\20 a entrega
 		lineageTag: eefc900a-4f7b-4909-923c-6c2687fbc063
