@@ -26,14 +26,14 @@ table LOL_PBITRAFICOTIENDAS_HOY
 	column Fecha
 		dataType: dateTime
 		isHidden
+		isNullable: false
 		formatString: Long Date
+		sourceProviderType: date
 		lineageTag: 20cca419-0984-4a2e-b16e-11a1ec234b22
 		summarizeBy: none
 		sourceColumn: Fecha
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation UnderlyingDateTimeDataType = Date
 
 	column Hora
 		dataType: int64

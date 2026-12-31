@@ -319,6 +319,317 @@ table MedidasRetail
 		isHidden
 		lineageTag: bd2ff1ae-1d94-46b4-8196-3ac2d6dddd68
 
+	/// Tienda comparable (1/0; en el total, numero de tiendas). Marca de TIENDA: no cambia con filtros de producto.
+	/// Comparable = (1) primera venta antes del inicio del periodo LY + 7 dias, (2) ventas en el periodo LY (minimo los 7 dias que acaban en FechaHasta-364)
+	/// y (3) ventas en los ultimos 7 dias del periodo actual. "Ventas" = sin devoluciones VTD/VRMA/VDE/VAB.
+	measure Es_Tienda_Comparable =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ini = [FechaInicioPeriodoSeleccionado]
+			VAR IniLY = Ini - 364
+			VAR FinLY = Fin - 364
+			VAR IniLYVentas = MIN ( IniLY, FinLY - 6 )
+			VAR Corte = [CorteImport]
+			VAR Devol = { "VTD", "VRMA", "VDE", "VAB" }
+			VAR Tiendas = VALUES ( LOL_PBITIENDAS[TiendaID] )
+			VAR Primera =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@f", CALCULATE ( MIN ( LOL_PBISGIRETAIL[TicketData] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] )
+				)
+			VAR ConLY =
+				CALCULATETABLE (
+					FILTER ( ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ), [@v] > 0 ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= IniLYVentas,
+					LOL_PBISGIRETAIL[TicketData] <= FinLY,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecImp =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= Fin - 6,
+					LOL_PBISGIRETAIL[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecDQ =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL_HOY[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL_HOY[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL_HOY[WhsCode] ),
+					LOL_PBISGIRETAIL_HOY[TicketData] >= MAX ( Corte, Fin - 6 ),
+					LOL_PBISGIRETAIL_HOY[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN Devol
+				)
+			VAR Comparables =
+				FILTER (
+					Tiendas,
+					VAR t = LOL_PBITIENDAS[TiendaID]
+					VAR p = MAXX ( FILTER ( Primera, LOL_PBISGIRETAIL[WhsCode] = t ), [@f] )
+					VAR ly = COUNTROWS ( FILTER ( ConLY, LOL_PBISGIRETAIL[WhsCode] = t ) )
+					VAR rec =
+						SUMX ( FILTER ( RecImp, LOL_PBISGIRETAIL[WhsCode] = t ), [@v] )
+							+ SUMX ( FILTER ( RecDQ, LOL_PBISGIRETAIL_HOY[WhsCode] = t ), [@v] )
+					RETURN NOT ISBLANK ( p ) && p <= IniLY + 7 && ly > 0 && rec > 0
+				)
+			RETURN
+				COUNTROWS ( Comparables ) + 0
+		formatString: 0
+		lineageTag: 0097f46b-ebf7-4956-9590-bf3a2bb08091
+
+	/// Ventas_YTD solo de tiendas comparables (misma regla que Es_Tienda_Comparable). Ventas_YTD no cambia: esta medida es para la comparativa.
+	measure Ventas_YTD_Comparable =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ini = [FechaInicioPeriodoSeleccionado]
+			VAR IniLY = Ini - 364
+			VAR FinLY = Fin - 364
+			VAR IniLYVentas = MIN ( IniLY, FinLY - 6 )
+			VAR Corte = [CorteImport]
+			VAR Devol = { "VTD", "VRMA", "VDE", "VAB" }
+			VAR Tiendas = VALUES ( LOL_PBITIENDAS[TiendaID] )
+			VAR Primera =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@f", CALCULATE ( MIN ( LOL_PBISGIRETAIL[TicketData] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] )
+				)
+			VAR ConLY =
+				CALCULATETABLE (
+					FILTER ( ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ), [@v] > 0 ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= IniLYVentas,
+					LOL_PBISGIRETAIL[TicketData] <= FinLY,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecImp =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= Fin - 6,
+					LOL_PBISGIRETAIL[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecDQ =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL_HOY[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL_HOY[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL_HOY[WhsCode] ),
+					LOL_PBISGIRETAIL_HOY[TicketData] >= MAX ( Corte, Fin - 6 ),
+					LOL_PBISGIRETAIL_HOY[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN Devol
+				)
+			VAR Comparables =
+				FILTER (
+					Tiendas,
+					VAR t = LOL_PBITIENDAS[TiendaID]
+					VAR p = MAXX ( FILTER ( Primera, LOL_PBISGIRETAIL[WhsCode] = t ), [@f] )
+					VAR ly = COUNTROWS ( FILTER ( ConLY, LOL_PBISGIRETAIL[WhsCode] = t ) )
+					VAR rec =
+						SUMX ( FILTER ( RecImp, LOL_PBISGIRETAIL[WhsCode] = t ), [@v] )
+							+ SUMX ( FILTER ( RecDQ, LOL_PBISGIRETAIL_HOY[WhsCode] = t ), [@v] )
+					RETURN NOT ISBLANK ( p ) && p <= IniLY + 7 && ly > 0 && rec > 0
+				)
+			RETURN
+				CALCULATE ( [Ventas_YTD], KEEPFILTERS ( Comparables ) )
+		formatString: € #,##0;(€ #,##0);€ #,##0
+		lineageTag: 30a91d92-a4cf-4d43-98d7-fd89b6474321
+
+	/// Ventas_YTD_LY solo de tiendas comparables (misma regla que Es_Tienda_Comparable).
+	measure Ventas_YTD_LY_Comparable =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ini = [FechaInicioPeriodoSeleccionado]
+			VAR IniLY = Ini - 364
+			VAR FinLY = Fin - 364
+			VAR IniLYVentas = MIN ( IniLY, FinLY - 6 )
+			VAR Corte = [CorteImport]
+			VAR Devol = { "VTD", "VRMA", "VDE", "VAB" }
+			VAR Tiendas = VALUES ( LOL_PBITIENDAS[TiendaID] )
+			VAR Primera =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@f", CALCULATE ( MIN ( LOL_PBISGIRETAIL[TicketData] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] )
+				)
+			VAR ConLY =
+				CALCULATETABLE (
+					FILTER ( ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ), [@v] > 0 ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= IniLYVentas,
+					LOL_PBISGIRETAIL[TicketData] <= FinLY,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecImp =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= Fin - 6,
+					LOL_PBISGIRETAIL[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecDQ =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL_HOY[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL_HOY[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL_HOY[WhsCode] ),
+					LOL_PBISGIRETAIL_HOY[TicketData] >= MAX ( Corte, Fin - 6 ),
+					LOL_PBISGIRETAIL_HOY[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN Devol
+				)
+			VAR Comparables =
+				FILTER (
+					Tiendas,
+					VAR t = LOL_PBITIENDAS[TiendaID]
+					VAR p = MAXX ( FILTER ( Primera, LOL_PBISGIRETAIL[WhsCode] = t ), [@f] )
+					VAR ly = COUNTROWS ( FILTER ( ConLY, LOL_PBISGIRETAIL[WhsCode] = t ) )
+					VAR rec =
+						SUMX ( FILTER ( RecImp, LOL_PBISGIRETAIL[WhsCode] = t ), [@v] )
+							+ SUMX ( FILTER ( RecDQ, LOL_PBISGIRETAIL_HOY[WhsCode] = t ), [@v] )
+					RETURN NOT ISBLANK ( p ) && p <= IniLY + 7 && ly > 0 && rec > 0
+				)
+			RETURN
+				CALCULATE ( [Ventas_YTD_LY], KEEPFILTERS ( Comparables ) )
+		formatString: € #,##0;(€ #,##0);€ #,##0
+		lineageTag: c9931309-0b0a-41f8-bbe3-c54b8e6af761
+
+	/// Variacion vs LY a perimetro comparable: tiendas comparables en los dos lados (misma regla que Es_Tienda_Comparable).
+	measure Ventas_YTD_Var_%_Comparable =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ini = [FechaInicioPeriodoSeleccionado]
+			VAR IniLY = Ini - 364
+			VAR FinLY = Fin - 364
+			VAR IniLYVentas = MIN ( IniLY, FinLY - 6 )
+			VAR Corte = [CorteImport]
+			VAR Devol = { "VTD", "VRMA", "VDE", "VAB" }
+			VAR Tiendas = VALUES ( LOL_PBITIENDAS[TiendaID] )
+			VAR Primera =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@f", CALCULATE ( MIN ( LOL_PBISGIRETAIL[TicketData] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] )
+				)
+			VAR ConLY =
+				CALCULATETABLE (
+					FILTER ( ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ), [@v] > 0 ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= IniLYVentas,
+					LOL_PBISGIRETAIL[TicketData] <= FinLY,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecImp =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL[WhsCode] ),
+					LOL_PBISGIRETAIL[TicketData] >= Fin - 6,
+					LOL_PBISGIRETAIL[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL[TipoDocumento] IN Devol
+				)
+			VAR RecDQ =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( LOL_PBISGIRETAIL_HOY[WhsCode] ), "@v", CALCULATE ( SUM ( LOL_PBISGIRETAIL_HOY[LineTotal] ) ) ),
+					REMOVEFILTERS (),
+					TREATAS ( Tiendas, LOL_PBISGIRETAIL_HOY[WhsCode] ),
+					LOL_PBISGIRETAIL_HOY[TicketData] >= MAX ( Corte, Fin - 6 ),
+					LOL_PBISGIRETAIL_HOY[TicketData] <= Fin,
+					NOT LOL_PBISGIRETAIL_HOY[TipoDocumento] IN Devol
+				)
+			VAR Comparables =
+				FILTER (
+					Tiendas,
+					VAR t = LOL_PBITIENDAS[TiendaID]
+					VAR p = MAXX ( FILTER ( Primera, LOL_PBISGIRETAIL[WhsCode] = t ), [@f] )
+					VAR ly = COUNTROWS ( FILTER ( ConLY, LOL_PBISGIRETAIL[WhsCode] = t ) )
+					VAR rec =
+						SUMX ( FILTER ( RecImp, LOL_PBISGIRETAIL[WhsCode] = t ), [@v] )
+							+ SUMX ( FILTER ( RecDQ, LOL_PBISGIRETAIL_HOY[WhsCode] = t ), [@v] )
+					RETURN NOT ISBLANK ( p ) && p <= IniLY + 7 && ly > 0 && rec > 0
+				)
+			VAR Act = CALCULATE ( [Ventas_YTD], KEEPFILTERS ( Comparables ) )
+			VAR Ant = CALCULATE ( [Ventas_YTD_LY], KEEPFILTERS ( Comparables ) )
+			RETURN
+				DIVIDE ( Act - Ant, Ant )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 7fddd42d-0f81-48a5-a366-47da47612736
+
+	/// Como Ventas_YTD_LY, pero si FechaHasta es el dia en curso el dia LY se corta a la Hora_Corte_Hoy de cada canal.
+	/// Lineas LY sin hora: se reparten con el % de la curva de la tienda (Zalando 0). Dia cerrado = Ventas_YTD_LY.
+	measure Ventas_YTD_LY_HastaAhora =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ahora = [_AhoraEspana]
+			VAR EnCurso = Fin >= [CorteImport] && Fin = INT ( Ahora )
+			VAR MinAhora = ( Ahora - INT ( Ahora ) ) * 1440
+			VAR Cortes =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						VALUES ( LOL_PBITIENDAS[TipoTienda] ),
+						"@h", CALCULATE ( MAX ( LOL_PBISGIRETAIL_HOY[TicketHora] ) )
+					),
+					REMOVEFILTERS (),
+					LOL_PBISGIRETAIL_HOY[TicketData] = Fin,
+					LOL_PBISGIRETAIL_HOY[TicketHora] > "00:00:00"
+				)
+			VAR CortesMin =
+				ADDCOLUMNS (
+					FILTER ( Cortes, LEN ( [@h] ) = 8 ),
+					"@m", MIN ( VALUE ( LEFT ( [@h], 2 ) ) * 60 + VALUE ( MID ( [@h], 4, 2 ) ) + VALUE ( RIGHT ( [@h], 2 ) ) / 60, MinAhora )
+				)
+			VAR CorteGlobal = MAXX ( CortesMin, [@m] )
+			VAR TipoDia =
+				IF ( ( MONTH ( Fin ) = 12 && DAY ( Fin ) IN { 24, 31 } ) || ( MONTH ( Fin ) = 1 && DAY ( Fin ) = 5 ), 8, WEEKDAY ( Fin, 2 ) )
+			VAR Ini = [FechaInicioPeriodoSeleccionado]
+			VAR FinLY = Fin - 364
+			VAR PorTienda =
+				ADDCOLUMNS (
+					ADDCOLUMNS ( VALUES ( LOL_PBITIENDAS[TiendaID] ), "@tt", CALCULATE ( MAX ( LOL_PBITIENDAS[TipoTienda] ) ) ),
+					"@pct",
+						VAR t = LOL_PBITIENDAS[TiendaID]
+						VAR m = COALESCE ( MAXX ( FILTER ( CortesMin, LOL_PBITIENDAS[TipoTienda] = [@tt] ), [@m] ), CorteGlobal, 0 )
+						VAR k = INT ( m / 30 )
+						VAR Tramo = INT ( k / 2 ) * 100 + MOD ( k, 2 ) * 30
+						VAR f = ( m - k * 30 ) / 30
+						VAR a = LOOKUPVALUE ( LOL_CURVAVENTA_HORA[PctAcumAnt], LOL_CURVAVENTA_HORA[TiendaID], t, LOL_CURVAVENTA_HORA[TipoDia], TipoDia, LOL_CURVAVENTA_HORA[Tramo], Tramo )
+						VAR b = LOOKUPVALUE ( LOL_CURVAVENTA_HORA[PctAcum], LOL_CURVAVENTA_HORA[TiendaID], t, LOL_CURVAVENTA_HORA[TipoDia], TipoDia, LOL_CURVAVENTA_HORA[Tramo], Tramo )
+						RETURN IF ( m >= 1440, 1, COALESCE ( a + ( b - a ) * f, 0 ) )
+				)
+			VAR LYCerrados =
+				CALCULATE ( SUM ( LOL_PBISGIRETAIL[LineTotal] ), DATESBETWEEN ( Calendario[Date], Ini - 364, FinLY - 1 ) )
+			VAR LYConHora =
+				SUMX (
+					VALUES ( LOL_PBITIENDAS[TipoTienda] ),
+					VAR tt = LOL_PBITIENDAS[TipoTienda]
+					VAR m = COALESCE ( MAXX ( FILTER ( CortesMin, LOL_PBITIENDAS[TipoTienda] = tt ), [@m] ), CorteGlobal, 0 )
+					VAR h = FORMAT ( TIME ( 0, 0, 0 ) + m / 1440, "hh:nn:ss" )
+					RETURN
+						CALCULATE (
+							SUM ( LOL_PBISGIRETAIL[LineTotal] ),
+							DATESBETWEEN ( Calendario[Date], FinLY, FinLY ),
+							KEEPFILTERS ( LOL_PBISGIRETAIL[TicketHora] > "00:00:00" ),
+							KEEPFILTERS ( LOL_PBISGIRETAIL[TicketHora] <= h )
+						)
+				)
+			VAR LYSinHora =
+				SUMX (
+					PorTienda,
+					[@pct]
+						* CALCULATE (
+							SUM ( LOL_PBISGIRETAIL[LineTotal] ),
+							DATESBETWEEN ( Calendario[Date], FinLY, FinLY ),
+							KEEPFILTERS ( NOT ( LOL_PBISGIRETAIL[TicketHora] > "00:00:00" ) )
+						)
+				)
+			RETURN
+				IF ( EnCurso, IF ( Ini < Fin, LYCerrados ) + LYConHora + LYSinHora, [Ventas_YTD_LY] )
+		formatString: € #,##0;(€ #,##0);€ #,##0
+		lineageTag: 7a2eea34-a46e-461b-86eb-b4c07446df83
+
 	column Column
 		formatString: 0
 		lineageTag: 13ad3775-564d-4a81-b8af-26617529fef9

@@ -69,6 +69,73 @@ table MedidasObjetivosRetail
 		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: 665f8bbf-088f-4929-baa4-1b882a5b7e57
 
+	/// Como Objetivos_YTD, pero el dia en curso cuenta solo el % de la curva de venta (LOL_CURVAVENTA_HORA) hasta la Hora_Corte_Hoy del canal de cada tienda.
+	/// Dias cerrados = Objetivos_YTD. Tiendas sin curva (Zalando: llega en lote y con fecha atrasada) cuentan 0 hasta que el dia se cierra.
+	measure Objetivos_YTD_HastaAhora =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ahora = [_AhoraEspana]
+			VAR EnCurso = Fin >= [CorteImport] && Fin = INT ( Ahora )
+			VAR MinAhora = ( Ahora - INT ( Ahora ) ) * 1440
+			VAR Cortes =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						VALUES ( LOL_PBITIENDAS[TipoTienda] ),
+						"@h", CALCULATE ( MAX ( LOL_PBISGIRETAIL_HOY[TicketHora] ) )
+					),
+					REMOVEFILTERS (),
+					LOL_PBISGIRETAIL_HOY[TicketData] = Fin,
+					LOL_PBISGIRETAIL_HOY[TicketHora] > "00:00:00"
+				)
+			VAR CortesMin =
+				ADDCOLUMNS (
+					FILTER ( Cortes, LEN ( [@h] ) = 8 ),
+					"@m", MIN ( VALUE ( LEFT ( [@h], 2 ) ) * 60 + VALUE ( MID ( [@h], 4, 2 ) ) + VALUE ( RIGHT ( [@h], 2 ) ) / 60, MinAhora )
+				)
+			VAR CorteGlobal = MAXX ( CortesMin, [@m] )
+			VAR TipoDia =
+				IF ( ( MONTH ( Fin ) = 12 && DAY ( Fin ) IN { 24, 31 } ) || ( MONTH ( Fin ) = 1 && DAY ( Fin ) = 5 ), 8, WEEKDAY ( Fin, 2 ) )
+			VAR Ini = [FechaInicioPeriodoSeleccionado]
+			VAR PorTienda =
+				ADDCOLUMNS (
+					ADDCOLUMNS ( VALUES ( LOL_PBITIENDAS[TiendaID] ), "@tt", CALCULATE ( MAX ( LOL_PBITIENDAS[TipoTienda] ) ) ),
+					"@pct",
+						VAR t = LOL_PBITIENDAS[TiendaID]
+						VAR m = COALESCE ( MAXX ( FILTER ( CortesMin, LOL_PBITIENDAS[TipoTienda] = [@tt] ), [@m] ), CorteGlobal, 0 )
+						VAR k = INT ( m / 30 )
+						VAR Tramo = INT ( k / 2 ) * 100 + MOD ( k, 2 ) * 30
+						VAR f = ( m - k * 30 ) / 30
+						VAR a = LOOKUPVALUE ( LOL_CURVAVENTA_HORA[PctAcumAnt], LOL_CURVAVENTA_HORA[TiendaID], t, LOL_CURVAVENTA_HORA[TipoDia], TipoDia, LOL_CURVAVENTA_HORA[Tramo], Tramo )
+						VAR b = LOOKUPVALUE ( LOL_CURVAVENTA_HORA[PctAcum], LOL_CURVAVENTA_HORA[TiendaID], t, LOL_CURVAVENTA_HORA[TipoDia], TipoDia, LOL_CURVAVENTA_HORA[Tramo], Tramo )
+						RETURN IF ( m >= 1440, 1, COALESCE ( a + ( b - a ) * f, 0 ) )
+				)
+			VAR ObjCerrados =
+				CALCULATE (
+					SUM ( LOL_PBIOBJETIVOSRETAIL[Importe] ),
+					USERELATIONSHIP ( LOL_PBIOBJETIVOSRETAIL[TiendaID], LOL_PBITIENDAS[TiendaID] ),
+					USERELATIONSHIP ( LOL_PBIOBJETIVOSRETAIL[Fecha], Calendario[Date] ),
+					DATESBETWEEN ( Calendario[Date], Ini, Fin - 1 )
+				)
+			VAR ObjHoy =
+				SUMX (
+					PorTienda,
+					[@pct]
+						* CALCULATE (
+							SUM ( LOL_PBIOBJETIVOSRETAIL[Importe] ),
+							USERELATIONSHIP ( LOL_PBIOBJETIVOSRETAIL[TiendaID], LOL_PBITIENDAS[TiendaID] ),
+							USERELATIONSHIP ( LOL_PBIOBJETIVOSRETAIL[Fecha], Calendario[Date] ),
+							DATESBETWEEN ( Calendario[Date], Fin, Fin )
+						)
+				)
+			RETURN
+				IF ( EnCurso, IF ( Ini < Fin, ObjCerrados ) + ObjHoy, [Objetivos_YTD] )
+		formatString: € #,##0;(€ #,##0);€ #,##0
+		lineageTag: 445c9041-c702-4d5b-b985-9c3941c8d9dc
+
+	/// Ventas_YTD / Objetivos_YTD_HastaAhora.
+	measure CumplimientoObjetivo_%_HastaAhora = DIVIDE ( [Ventas_YTD], [Objetivos_YTD_HastaAhora] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2377d54d-bf74-4a4b-9cdd-16d3980676d4
+
 	column Column
 		formatString: 0
 		lineageTag: 1dd777b1-1325-4d7f-b172-6a7d062e51cf

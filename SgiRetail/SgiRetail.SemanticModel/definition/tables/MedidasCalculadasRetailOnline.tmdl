@@ -116,6 +116,52 @@ table MedidasCalculadasRetailOnline
 		isHidden
 		lineageTag: b9594fec-0509-455e-bfae-867b9dd3ec35
 
+	/// Hora de Espana (peninsula) calculada desde UTC: vale igual en Desktop que en el servicio (que corre en UTC).
+	measure _AhoraEspana =
+			VAR u = UTCNOW ()
+			VAR y = YEAR ( u )
+			VAR m31 = DATE ( y, 3, 31 )
+			VAR o31 = DATE ( y, 10, 31 )
+			VAR IniVerano = m31 - MOD ( WEEKDAY ( m31, 2 ), 7 ) + TIME ( 1, 0, 0 )
+			VAR FinVerano = o31 - MOD ( WEEKDAY ( o31, 2 ), 7 ) + TIME ( 1, 0, 0 )
+			RETURN
+				u + IF ( u >= IniVerano && u < FinVerano, 2, 1 ) / 24
+		formatString: General Date
+		isHidden
+		lineageTag: a7890b51-b21a-456a-8265-561286cf93c9
+
+	/// Hora del ultimo ticket con hora cargado hoy (LOL_PBISGIRETAIL_HOY), por TipoTienda; nunca mas tarde que la hora de Espana.
+	/// Con un solo TipoTienda en contexto devuelve el suyo; si no, el mas tardio. BLANK si FechaHasta no es el dia en curso.
+	measure Hora_Corte_Hoy =
+			VAR Fin = [FechaHastaSeleccionada]
+			VAR Ahora = [_AhoraEspana]
+			VAR EnCurso = Fin >= [CorteImport] && Fin = INT ( Ahora )
+			VAR MinAhora = ( Ahora - INT ( Ahora ) ) * 1440
+			VAR Cortes =
+				CALCULATETABLE (
+					ADDCOLUMNS (
+						VALUES ( LOL_PBITIENDAS[TipoTienda] ),
+						"@h", CALCULATE ( MAX ( LOL_PBISGIRETAIL_HOY[TicketHora] ) )
+					),
+					REMOVEFILTERS (),
+					LOL_PBISGIRETAIL_HOY[TicketData] = Fin,
+					LOL_PBISGIRETAIL_HOY[TicketHora] > "00:00:00"
+				)
+			VAR CortesMin =
+				ADDCOLUMNS (
+					FILTER ( Cortes, LEN ( [@h] ) = 8 ),
+					"@m", MIN ( VALUE ( LEFT ( [@h], 2 ) ) * 60 + VALUE ( MID ( [@h], 4, 2 ) ) + VALUE ( RIGHT ( [@h], 2 ) ) / 60, MinAhora )
+				)
+			VAR CorteGlobal = MAXX ( CortesMin, [@m] )
+			VAR TipoDia =
+				IF ( ( MONTH ( Fin ) = 12 && DAY ( Fin ) IN { 24, 31 } ) || ( MONTH ( Fin ) = 1 && DAY ( Fin ) = 5 ), 8, WEEKDAY ( Fin, 2 ) )
+			VAR TT = VALUES ( LOL_PBITIENDAS[TipoTienda] )
+			VAR m =
+				IF ( COUNTROWS ( TT ) = 1, COALESCE ( MAXX ( FILTER ( CortesMin, LOL_PBITIENDAS[TipoTienda] IN TT ), [@m] ), CorteGlobal ), CorteGlobal )
+			RETURN
+				IF ( EnCurso && NOT ISBLANK ( m ), FORMAT ( TIME ( 0, 0, 0 ) + INT ( m ) / 1440, "hh:nn" ) )
+		lineageTag: f01849d3-f569-4a4d-af43-e7746bb59852
+
 	column Column
 		formatString: 0
 		lineageTag: 32f6e1b2-46e5-4fc5-9322-68559e9d8259

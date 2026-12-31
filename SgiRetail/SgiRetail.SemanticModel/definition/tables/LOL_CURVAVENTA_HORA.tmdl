@@ -1,0 +1,168 @@
+/// Curva de venta acumulada por tienda, tipo de dia (1-7 lunes-domingo, 8 = 24-12 / 31-12 / 5-1) y tramo de 30 min (HHMM: 1230 = de 12:30 a 13:00).
+/// PctAcum = % de la venta del dia hecho al final del tramo; PctAcumAnt = al empezarlo. Ultimas 8 semanas cerradas de LOL_PBISGIRETAIL (lineas con hora),
+/// forma de la tienda + ajuste por dia de semana de su TipoTienda; < 12 dias con venta -> curva del TipoTienda; dia 8 = curva del TipoTienda esas fechas el ultimo ano.
+/// Tiendas con < 10 % de venta con hora (Zalando) -> 0. Lo usan Objetivos_YTD_HastaAhora y Ventas_YTD_LY_HastaAhora.
+table LOL_CURVAVENTA_HORA
+	isHidden
+	lineageTag: 7deb4cb7-4fe6-4ab9-8dc3-21f18e0ff30b
+
+	column TiendaID
+		dataType: string
+		isHidden
+		lineageTag: 59553956-2d5c-4afd-92a1-2a9840fcabbd
+		summarizeBy: none
+		sourceColumn: [TiendaID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TipoTienda
+		dataType: string
+		isHidden
+		lineageTag: 9d13ab10-500a-4377-8e0c-32a29ee3d434
+		summarizeBy: none
+		sourceColumn: [TipoTienda]
+
+		annotation SummarizationSetBy = Automatic
+
+	column TipoDia
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 377571ad-9120-4a37-9191-4619cd081fd5
+		summarizeBy: none
+		sourceColumn: [TipoDia]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tramo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8875f681-0da6-4c5d-8651-dbd256b73084
+		summarizeBy: none
+		sourceColumn: [Tramo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PctAcumAnt
+		dataType: double
+		isHidden
+		formatString: 0.00%
+		lineageTag: eb94bd36-869c-45ab-a4ef-034b491c86ed
+		summarizeBy: none
+		sourceColumn: [PctAcumAnt]
+
+		annotation SummarizationSetBy = Automatic
+
+	column PctAcum
+		dataType: double
+		isHidden
+		formatString: 0.00%
+		lineageTag: 339fe998-7f3f-4ea1-ad4d-1098ce93ab7e
+		summarizeBy: none
+		sourceColumn: [PctAcum]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition LOL_CURVAVENTA_HORA = calculated
+		mode: import
+		source =
+				VAR FinCurva = CALCULATE ( MAX ( LOL_PBISGIRETAIL[TicketData] ), REMOVEFILTERS () )
+				VAR IniCurva = FinCurva - 55
+				VAR Fechas =
+					FILTER (
+						ALL ( LOL_PBISGIRETAIL[TicketData] ),
+						VAR d = LOL_PBISGIRETAIL[TicketData]
+						VAR v = ( MONTH ( d ) = 12 && DAY ( d ) IN { 24, 31 } ) || ( MONTH ( d ) = 1 && DAY ( d ) = 5 )
+						RETURN ( d >= IniCurva && d <= FinCurva && NOT v ) || ( d > FinCurva - 380 && d <= FinCurva && v )
+					)
+				VAR Bruto =
+					SUMMARIZECOLUMNS (
+						LOL_PBISGIRETAIL[WhsCode], LOL_PBISGIRETAIL[TicketData], LOL_PBISGIRETAIL[TicketHora],
+						Fechas,
+						"I", SUM ( LOL_PBISGIRETAIL[LineTotal] )
+					)
+				VAR Lineas =
+					SELECTCOLUMNS (
+						Bruto,
+						"W", LOL_PBISGIRETAIL[WhsCode] & "",
+						"D", LOL_PBISGIRETAIL[TicketData] + 0,
+						"WD",
+							VAR d = LOL_PBISGIRETAIL[TicketData]
+							RETURN IF ( ( MONTH ( d ) = 12 && DAY ( d ) IN { 24, 31 } ) || ( MONTH ( d ) = 1 && DAY ( d ) = 5 ), 8, WEEKDAY ( d, 2 ) ),
+						"ConHora", VAR h = LOL_PBISGIRETAIL[TicketHora] RETURN LEN ( h ) = 8 && h <> "00:00:00",
+						"S",
+							VAR h = LOL_PBISGIRETAIL[TicketHora]
+							RETURN IF ( LEN ( h ) = 8 && h <> "00:00:00", CONVERT ( VALUE ( LEFT ( h, 2 ) ) * 100 + IF ( VALUE ( MID ( h, 4, 2 ) ) < 30, 0, 30 ), INTEGER ), -1 ),
+						"I", [I]
+					)
+				-- peso de la venta con hora sobre el total de la tienda (Zalando ~0 %)
+				VAR PesoHora =
+					GROUPBY ( FILTER ( Lineas, [WD] <= 7 ), [W],
+						"TotTodo", SUMX ( CURRENTGROUP (), [I] ),
+						"TotHora", SUMX ( CURRENTGROUP (), IF ( [ConHora], [I] ) ) )
+				VAR ConHora = GROUPBY ( FILTER ( Lineas, [ConHora] ), [W], [D], [WD], [S], "I", SUMX ( CURRENTGROUP (), [I] ) )
+				VAR Dias = FILTER ( GROUPBY ( ConHora, [W], [D], [WD], "T", SUMX ( CURRENTGROUP (), [I] ) ), [T] > 0 )
+				VAR Validas =
+					ADDCOLUMNS (
+						NATURALINNERJOIN ( ConHora, SELECTCOLUMNS ( Dias, "W", [W], "D", [D], "WD", [WD] ) ),
+						"TT", LOOKUPVALUE ( LOL_PBITIENDAS[TipoTienda], LOL_PBITIENDAS[TiendaID], [W] ) & ""
+					)
+				VAR Normales = FILTER ( Validas, [WD] <= 7 )
+				VAR AggS = GROUPBY ( Normales, [W], [S], "IS", SUMX ( CURRENTGROUP (), [I] ) )
+				VAR TotS = GROUPBY ( FILTER ( Dias, [WD] <= 7 ), [W], "TotS", SUMX ( CURRENTGROUP (), [T] ), "NS", COUNTX ( CURRENTGROUP (), 1 ) )
+				VAR AggT = GROUPBY ( Normales, [TT], [S], "IT", SUMX ( CURRENTGROUP (), [I] ) )
+				VAR TotT = GROUPBY ( Normales, [TT], "TotT", SUMX ( CURRENTGROUP (), [I] ) )
+				VAR AggTW = GROUPBY ( Validas, [TT], [WD], [S], "ITW", SUMX ( CURRENTGROUP (), [I] ) )
+				VAR TotTW = GROUPBY ( Validas, [TT], [WD], "TotTW", SUMX ( CURRENTGROUP (), [I] ) )
+				VAR Tiendas = SELECTCOLUMNS ( LOL_PBITIENDAS, "W", LOL_PBITIENDAS[TiendaID] & "", "TT", LOL_PBITIENDAS[TipoTienda] & "" )
+				VAR Rejilla =
+					CROSSJOIN (
+						Tiendas,
+						SELECTCOLUMNS ( GENERATESERIES ( 1, 8 ), "WD", CONVERT ( [Value], INTEGER ) ),
+						SELECTCOLUMNS ( GENERATESERIES ( 0, 47 ), "S", CONVERT ( INT ( [Value] / 2 ) * 100 + MOD ( [Value], 2 ) * 30, INTEGER ) )
+					)
+				VAR J =
+					NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN ( NATURALLEFTOUTERJOIN (
+						Rejilla, AggS ), TotS ), AggT ), TotT ), AggTW ), TotTW ), PesoHora )
+				VAR Res =
+					SELECTCOLUMNS (
+						J,
+						"TiendaID", [W],
+						"TipoTienda", [TT],
+						"TipoDia", [WD],
+						"Tramo", [S],
+						"SinCurva", DIVIDE ( [TotHora], [TotTodo] ) < 0.10 && NOT ISBLANK ( [TotTodo] ),
+						"Inc",
+							VAR fTW = DIVIDE ( [ITW], [TotTW] )
+							VAR fS = DIVIDE ( [IS], [TotS] )
+							VAR fT = DIVIDE ( [IT], [TotT] )
+							VAR ConCurva = NOT ( DIVIDE ( [TotHora], [TotTodo] ) < 0.10 && NOT ISBLANK ( [TotTodo] ) )
+							RETURN
+								IF ( ConCurva && NOT ISBLANK ( [TotTW] ),
+									IF ( [WD] <= 7 && [NS] >= 12, MAX ( 0, fTW + fS - fT ), MAX ( 0, fTW ) ) + 0 )
+					)
+				VAR Tramos = SELECTCOLUMNS ( GENERATESERIES ( 0, 47 ), "Hasta", CONVERT ( INT ( [Value] / 2 ) * 100 + MOD ( [Value], 2 ) * 30, INTEGER ) )
+				VAR Acum =
+					GROUPBY (
+						FILTER ( CROSSJOIN ( SELECTCOLUMNS ( Res, "TiendaID", [TiendaID], "TipoDia", [TipoDia], "T0", [Tramo], "Inc", [Inc] ), Tramos ), [T0] <= [Hasta] ),
+						[TiendaID], [TipoDia], [Hasta],
+						"Acum", SUMX ( CURRENTGROUP (), [Inc] )
+					)
+				VAR Tot = GROUPBY ( Res, [TiendaID], [TipoDia], "Tot", SUMX ( CURRENTGROUP (), [Inc] ) )
+				VAR Final =
+					NATURALINNERJOIN (
+						NATURALINNERJOIN ( Res, SELECTCOLUMNS ( Acum, "TiendaID", [TiendaID], "TipoDia", [TipoDia], "Tramo", [Hasta], "Acum", [Acum] ) ),
+						Tot
+					)
+				RETURN
+					SELECTCOLUMNS (
+						Final,
+						"TiendaID", [TiendaID],
+						"TipoTienda", [TipoTienda],
+						"TipoDia", [TipoDia],
+						"Tramo", [Tramo],
+						"PctAcumAnt", IF ( [Tot] > 0, DIVIDE ( [Acum] - [Inc], [Tot] ), 0 ),
+						"PctAcum", IF ( [Tot] > 0, DIVIDE ( [Acum], [Tot] ), 0 )
+					)
+

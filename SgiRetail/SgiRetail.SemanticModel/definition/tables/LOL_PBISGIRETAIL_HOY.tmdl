@@ -97,13 +97,22 @@ table LOL_PBISGIRETAIL_HOY
 
 		annotation SummarizationSetBy = Automatic
 
+	column TicketHora
+		dataType: string
+		isHidden
+		lineageTag: 910ae794-f15b-4f68-ac0f-c794b7c5ff19
+		summarizeBy: none
+		sourceColumn: TicketHora
+
+		annotation SummarizationSetBy = Automatic
+
 	partition LOL_PBISGIRETAIL_HOY = m
 		mode: directQuery
 		source =
 				let
 				    // Solo los ultimos 7 dias (SQL evalua GETDATE en cada consulta). Margen por si fallan refrescos: las medidas cortan en [CorteImport].
 				    Origen = Sql.Database("192.168.0.232", "hana_etl_admin"),
-				    Recientes = Value.NativeQuery(Origen, "SELECT Cliente, ItemCode, LineTotal, LineTotalWithoutTax, Quantity, Temporada, Ticket, TicketData, TipoDocumento, WhsCode FROM dbo.LOL_PBISGIRETAIL WHERE TicketData >= DATEADD(day, -7, CAST(GETDATE() AS date))", null, [EnableFolding = true])
+				    Recientes = Value.NativeQuery(Origen, "SELECT Cliente, ItemCode, LineTotal, LineTotalWithoutTax, Quantity, Temporada, Ticket, TicketData, TicketHora, TipoDocumento, WhsCode FROM dbo.LOL_PBISGIRETAIL WHERE TicketData >= DATEADD(day, -7, CAST(GETDATE() AS date))", null, [EnableFolding = true])
 				in
 				    Recientes
 
