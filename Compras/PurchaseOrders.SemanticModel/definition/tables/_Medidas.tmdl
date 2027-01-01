@@ -52,8 +52,13 @@ table _Medidas
 		displayFolder: 1 Volumen
 		lineageTag: f7212986-13e2-48c6-8d89-91524b822ee8
 
-	/// Referencias distintas.
-	measure Referencias = DISTINCTCOUNT ( LOL_PBIMODELITEM[Referencia-Modelo] )
+	/// Referencias (modelo) distintas en las lineas de pedido no anuladas. El filtro del
+	/// pedido no llega al maestro: contar en el maestro daba todo el catalogo (9.635).
+	measure Referencias =
+			CALCULATE (
+			    COUNTROWS ( SUMMARIZE ( LOL_PBIPURCHASEORDERS, LOL_PBIMODELITEM[Referencia_modelo] ) ),
+			    LOL_PBIPURCHASEORDERS[CANCELED] = "N"
+			)
 		formatString: #,0
 		displayFolder: 1 Volumen
 		lineageTag: f21bad0d-e95d-44dd-a069-227813af7f2e
@@ -170,7 +175,13 @@ table _Medidas
 		lineageTag: ece4ae20-e884-4d2f-aecf-9ddbfb2876a7
 
 	/// Lo que la ST pidio mover. Es stock EN TRANSITO, no recibido.
-	measure 'Unidades en solicitud' = SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadSolicitada] )
+	/// Solo ST de albaranes no anulados: si se anula un albaran y se rehace, la ST
+	/// del anulado sigue viva (STAnulada = "N"); hay que mirar CANCELED del albaran.
+	measure 'Unidades en solicitud' =
+			CALCULATE (
+			    SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadSolicitada] ),
+			    KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
+			)
 		formatString: #,0
 		displayFolder: 2 Mercancia
 		lineageTag: 5b9e5d08-5a69-4cd7-8a78-ea9aff51544b
@@ -178,7 +189,12 @@ table _Medidas
 	/// Lo unico que confirma la llegada fisica: SUM(WTR1.Quantity).
 	/// No usar los campos ...RMT de LOL_PBISTOCKTRANSFERSTATUS: son lo que
 	/// declara el operador logistico y dan 29.278 donde SAP dice 30.017.
-	measure 'Unidades en el almacen' = SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadTrasladada] )
+	/// Solo ST de albaranes no anulados, como [Unidades en solicitud].
+	measure 'Unidades en el almacen' =
+			CALCULATE (
+			    SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadTrasladada] ),
+			    KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
+			)
 		formatString: #,0
 		displayFolder: 2 Mercancia
 		lineageTag: 963ce5ed-0747-4d1f-8167-e037e8f5f0c9
@@ -530,9 +546,9 @@ table _Medidas
 			VAR fPed = SELECTEDVALUE ( LOL_PBIPURCHASEHEADER[FechaPedido] )
 			VAR fEnt = CALCULATE ( MAX ( LOL_PBIPURCHASEGOODRECEIPT[DocumentDate] ), LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
 			VAR nEnt = CALCULATE ( MAX ( LOL_PBIPURCHASEGOODRECEIPT[DocumentNumber] ), LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
-			VAR nST = CALCULATE ( MAX ( LOL_PBISTOCKTRANSFERREAL[Solicitud_traslado] ) )
-			VAR nTra = CALCULATE ( MAX ( LOL_PBISTOCKTRANSFERREAL[Traslado] ) )
-			VAR fTra = CALCULATE ( MAX ( LOL_PBISTOCKTRANSFERREAL[FechaTraslado] ) )
+			VAR nST = CALCULATE ( MAX ( LOL_PBISTOCKTRANSFERREAL[Solicitud_traslado] ), KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" ) )
+			VAR nTra = CALCULATE ( MAX ( LOL_PBISTOCKTRANSFERREAL[Traslado] ), KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" ) )
+			VAR fTra = CALCULATE ( MAX ( LOL_PBISTOCKTRANSFERREAL[FechaTraslado] ), KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" ) )
 			VAR Sau = SELECTEDVALUE ( LOL_PBIPURCHASEHEADER[IdSauco] )
 			VAR Temp = SELECTEDVALUE ( LOL_PBIPURCHASEHEADER[Temporada] )
 			VAR rCod = CALCULATE ( MIN ( LOL_PBISTOCKTRANSFERSTATUS[RMTCodigo] ) )
@@ -783,8 +799,13 @@ table _Medidas
 
 	/// La solicitud de traslado de la fila: el numero si hay una, el recuento
 	/// si hay varias. Cada albaran tiene como mucho una ST (medido 2026-11-18).
+	/// Sin las ST de albaranes anulados.
 	measure 'Solicitud de traslado' =
-			VAR t = FILTER ( VALUES ( LOL_PBISTOCKTRANSFERREAL[Solicitud_traslado] ), NOT ISBLANK ( LOL_PBISTOCKTRANSFERREAL[Solicitud_traslado] ) )
+			VAR t =
+			    CALCULATETABLE (
+			        FILTER ( VALUES ( LOL_PBISTOCKTRANSFERREAL[Solicitud_traslado] ), NOT ISBLANK ( LOL_PBISTOCKTRANSFERREAL[Solicitud_traslado] ) ),
+			        KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
+			    )
 			VAR n = COUNTROWS ( t )
 			RETURN
 			    SWITCH ( TRUE (),

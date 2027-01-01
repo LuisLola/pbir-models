@@ -167,7 +167,7 @@ Columnas calculadas (agregan por contexto de fila a través de las relaciones):
 | Columna | Qué es |
 |---|---|
 | `KPedido`, `PedidoTexto` | Clave de texto (`FORMAT ( DocEntry, "0" )`) y nº de pedido como texto para el buscador |
-| `UdsPedidasTot`, `UdsRecibidasTot`, `UdsEnSTTot`, `UdsEnAlmacenTot` | Unidades pedidas, recibidas (entradas no anuladas), en ST y trasladadas (`WTR1`) del pedido |
+| `UdsPedidasTot`, `UdsRecibidasTot`, `UdsEnSTTot`, `UdsEnAlmacenTot` | Unidades pedidas, recibidas, en ST y trasladadas (`WTR1`) del pedido. Recibidas, en ST y trasladadas solo cuentan **albaranes no anulados** (`LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N"`) |
 | `CajasTot`, `CajasEnSTTot` | Bultos del pedido y los ya copiados a su ST |
 | `AlmacenPrincipal` | Almacén con más unidades del pedido (170 de 428 pedidos reparten líneas entre almacenes) |
 | `OrdenEstado` / `Estado` | Escalera: 0 `anulado`, 1 `pendiente`, 2 `sin traslado`, 3 `en tránsito`, 4 `llegada parcial`, 5 `en el almacén`. Es **columna** para poder agrupar y segmentar |
@@ -183,6 +183,10 @@ Consulta nativa sobre `@GSP_MWPACKAGES` + `@GSP_MWPACK_LIN`, con los documentos 
 Una fila por línea de ST (`OWTQ`/`WTQ1`) cuya base es una entrada (`BaseType = 20`), con lo trasladado de verdad sumado desde `WTR1` (`BaseType = 1250000001`). Columnas: `DocEntryAE`/`LineaAE` (línea de entrada), `Solicitud_traslado`, `CantidadSolicitada`, `EstadoST`, `STAnulada`, `Traslado`, `FechaTraslado`, `AlmacenOrigen`/`AlmacenDestino`, `DocumentosTraslado`, `CantidadTrasladada`. Calculada: `KEntrada`.
 
 > **Es la única fuente fiable de llegada física.** Los campos `…RMT` de `LOL_PBISTOCKTRANSFERSTATUS` son lo que declara el operador logístico y no cuadran con SAP (29.278 frente a 30.017 uds en la comprobación).
+
+> **Albaranes anulados y rehechos (corregido el 01-01-2027).** Cuando se anula un albarán de entrada y se rehace, la ST del albarán anulado sigue en esta tabla con `STAnulada = "N"`. `STAnulada` no sirve para descartarla: hay que mirar `CANCELED` del albarán (`LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N"`, llega por `KEntrada → KLinea`). Lo aplican `Unidades en solicitud`, `Unidades en el almacen`, `Solicitud de traslado`, `HTML Detalle Pedido` y las calculadas `UdsEnSTTot`/`UdsEnAlmacenTot` (y por tanto `OrdenEstado`/`Estado`). Efecto en S27: solicitud 769.948 → 734.800 uds; pedidos con más ST que albarán 17 → 0. 97 pedidos pasaron de `llegada parcial` a `en el almacén` (67 de F24; en S27 264000230, 264000243 y 264000253). Los campos RMT no cambian: ninguna fila de `LOL_PBISTOCKTRANSFERSTATUS` cuelga de un albarán anulado.
+>
+> Hay además ~1.530 líneas de ST (219.126 uds) cuya línea de albarán no existe en el modelo: no llegan a ningún pedido y, con el filtro, tampoco cuentan en el total sin filtros. Las 52.374 uds que siguen de diferencia en S27 entre albarán y ST son albaranes vivos que aún no tienen ST (correcto).
 
 ### `LOL_PBISTOCKTRANSFERSTATUS` — estado RMT
 
@@ -246,7 +250,7 @@ Dos parámetros de campo idénticos (13 opciones) pensados para que el usuario e
 | `Líneas de compra` | Líneas de pedido sin anulados (rama `ISINSCOPE`) |
 | `Pedidos abiertos` | `Pedidos de compra` con alguna línea `Estado = "Abierto"` |
 | `Proveedores` | `CardCode` distintos con pedido, sin anulados |
-| `Referencias` | `Referencia-Modelo` distintas |
+| `Referencias` | Referencias (`LOL_PBIMODELITEM[Referencia_modelo]`) distintas **en las líneas de pedido no anuladas**: `COUNTROWS ( SUMMARIZE ( LOL_PBIPURCHASEORDERS, LOL_PBIMODELITEM[Referencia_modelo] ) )` con `LOL_PBIPURCHASEORDERS[CANCELED] = "N"`. Antes contaba en el maestro, al que no llega el filtro del pedido, y daba todo el catálogo (9.635 en S27 y en un solo pedido; ahora 895 en S27, 35 en el pedido 264000243) |
 | `Unidades` | Unidades **pedidas** al proveedor, sin anulados (rama `ISINSCOPE`). Antes sumaba por error `LOL_PBIB2BSALESORDER[Qty]` (venta) |
 
 ### 2 Mercancia (9)
@@ -254,8 +258,8 @@ Dos parámetros de campo idénticos (13 opciones) pensados para que el usuario e
 | Medida | Qué mide |
 |---|---|
 | `Unidades recibidas` | Unidades de entradas no anuladas |
-| `Unidades en solicitud` | Lo que la ST pidió mover (`CantidadSolicitada`): stock en tránsito |
-| `Unidades en el almacen` | Lo trasladado de verdad: `SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadTrasladada] )` (= `WTR1.Quantity`). **No** usa los campos RMT |
+| `Unidades en solicitud` | Lo que la ST pidió mover (`CantidadSolicitada`): stock en tránsito. Solo ST de albaranes no anulados: `KEEPFILTERS ( LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )` (ver la nota de la sección 5) |
+| `Unidades en el almacen` | Lo trasladado de verdad: `SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadTrasladada] )` (= `WTR1.Quantity`), con el mismo filtro de albaranes no anulados. **No** usa los campos RMT |
 | `Unidades en transito` | `MAX ( solicitud − almacén, 0 )` |
 | `Orden estado mercancia` | Peldaño 1–5 de la escalera, para ordenar |
 | `Estado de la mercancia` | Etiqueta del peldaño |
@@ -306,7 +310,7 @@ Dos parámetros de campo idénticos (13 opciones) pensados para que el usuario e
 | Medida | Qué mide |
 |---|---|
 | `Albarán de entrada` | Nº de albarán si hay uno, "n albaranes" si hay varios; en blanco en la fila del propio albarán. Sale de `LOL_PBIPURCHASEGOODRECEIPT` sin anulados, **no** de `STOCKTRANSFERSTATUS[AlbaranEntrada]` (dejaría fuera los 2.281 albaranes sin traslado) |
-| `Solicitud de traslado` | Nº de ST si hay una, "n ST" si hay varias (cada albarán tiene como mucho una, medido 2026-11-18) |
+| `Solicitud de traslado` | Nº de ST si hay una, "n ST" si hay varias (cada albarán tiene como mucho una, medido 2026-11-18). Sin las ST de albaranes anulados (el pedido 264001786 pasó de "4 ST" a "3 ST"). `HTML Detalle Pedido` aplica el mismo filtro a la ST, el traslado y su fecha |
 
 ---
 

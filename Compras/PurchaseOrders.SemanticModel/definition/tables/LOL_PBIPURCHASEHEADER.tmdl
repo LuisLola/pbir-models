@@ -134,16 +134,16 @@ table LOL_PBIPURCHASEHEADER
 
 		annotation SummarizationSetBy = Automatic
 
-	/// Lo que se pidio mover: stock en transito.
-	column UdsEnSTTot = CALCULATE ( SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadSolicitada] ) )
+	/// Lo que se pidio mover: stock en transito. Sin ST de albaranes anulados.
+	column UdsEnSTTot = CALCULATE ( SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadSolicitada] ), LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
 		dataType: double
 		lineageTag: cb416f4c-bf7a-41a7-98d1-6f955d3f92b0
 		summarizeBy: none
 
 		annotation SummarizationSetBy = Automatic
 
-	/// Lo que realmente entro en el almacen, via WTR1.
-	column UdsEnAlmacenTot = CALCULATE ( SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadTrasladada] ) )
+	/// Lo que realmente entro en el almacen, via WTR1. Sin ST de albaranes anulados.
+	column UdsEnAlmacenTot = CALCULATE ( SUM ( LOL_PBISTOCKTRANSFERREAL[CantidadTrasladada] ), LOL_PBIPURCHASEGOODRECEIPT[CANCELED] = "N" )
 		dataType: double
 		lineageTag: ee1978ef-4a9f-4787-9b8e-5cae7a530a32
 		summarizeBy: none
